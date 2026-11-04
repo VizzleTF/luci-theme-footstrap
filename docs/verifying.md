@@ -229,7 +229,8 @@ URL's), numbers and query strings removed. An error's signature carries the file
 ### The anchoring check keeps a parked reader in place
 
 `tools/anchor-check.mjs` checks that a poll tick changing the page above a parked reader leaves them
-in place. It runs in Chromium, Firefox and WebKit at 1280 and 390 px.
+in place. It runs in Chromium, Firefox and WebKit at 1280 and 390 px, on Status > Overview and on
+luci-mod-dashboard ([below](#the-dashboard-stop)).
 
 How it makes the change:
 
@@ -285,6 +286,24 @@ A cell measured nothing when any of these holds:
 - Status > Overview did not load in 30 s while LuCI's root answered.
 - The stand stopped answering.
 
+#### The dashboard stop
+
+A second stop runs on luci-mod-dashboard (`admin/dashboard`), at the same engines and widths.
+
+- Nothing is changed there. The dashboard's own poll rebuilds its KPI row, charts and tab map every
+  5 s with `dom.content()`, and the page keeps its height.
+- The reader is wheeled to the bottom of the page, where a clamp takes the most, and watched for
+  12 s, two polls.
+- The elements are tracked as above. Two cells, footstrap and bootstrap, are judged as the first two
+  rows of the table.
+- The clamp leaves `#view`'s size alone, so no painted frame counts it; the sampled frames do.
+
+WebKit 27.2 put a reader 526 px down at 0 on every poll until `fs-fit.js` floored the boxes under
+`.Dashboard` ([#90](https://github.com/VizzleTF/luci-theme-footstrap/pull/90)).
+
+A dashboard cell measured nothing when the reader parked less than 100 px down, no poll refilled the
+view while they were watched, fewer than 5 elements were tracked, or the dashboard did not render.
+
 The step fails with every `FAIL` line in its detail. The check gives up on itself after 20 min with
 a `FAIL`.
 
@@ -315,7 +334,7 @@ A change in these areas is looked at by hand on both routers (`owlab open`):
 | How a page looks beyond the checks above | The screenshots are for a human eye, not a pixel diff. Live counters move more pixels between two loads of the same sheet than a real regression does. |
 | Firefox and WebKit beyond the anchoring check | With them, the browser floor (Chrome 120 / Firefox 121 / Safari 17.2). The crawl runs Chromium only. The anchoring check runs Playwright's current builds. Its no-native cells stand in for an old Safari by switching the feature off; no real Safari runs. |
 | The sidebar and rail layouts, the palettes, RU text and RTL | The run uses the defaults: the top bar, the default palette, English. |
-| The reader's scroll position | Except on the anchoring check's one page under its three changes: a growth and a shrink under a reader holding still, a shrink under one scrolling. |
+| The reader's scroll position | Except on the anchoring check's two pages: Status > Overview under its three changes (a growth and a shrink under a reader holding still, a shrink under one scrolling), and the dashboard under its own polls. |
 | A change below the reader, and Back after a client navigation | |
 | A page reached only through a tab strip, by a click | It is still opened by a full load. |
 | `install.sh`, the feed and the trust chain | e2e installs package files directly. |
