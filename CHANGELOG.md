@@ -2,6 +2,8 @@
 
 ### Fixed
 
+- **The Submenus row added in 0.14.22 for hover or click is called Open submenus.** It sat under the Keep open / Auto-collapse row, which is also called Submenus, so the Interface tab showed two identical labels for different settings.
+
 - **An interface's description shows as a small dimmed line under its name on Network → Interfaces.** LuCI added the `.ifacebox-descr` class for the interface and port views and styled it in every theme; footstrap now carries the same rule, so a sync to openwrt/luci no longer drops it.
 
 ## [0.14.22] — 2026-11-28

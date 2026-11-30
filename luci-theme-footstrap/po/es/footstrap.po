@@ -349,6 +349,11 @@ msgctxt "footstrap"
 msgid "On hover"
 msgstr "Al pasar el cursor"
 
+#: htdocs/luci-static/resources/view/footstrap/appearance.js:350
+msgctxt "footstrap"
+msgid "Open submenus"
+msgstr "Abrir submenús"
+
 #: htdocs/luci-static/resources/fs-search.js:147
 msgctxt "footstrap"
 msgid "Pages"
@@ -492,7 +497,6 @@ msgid "Strength"
 msgstr "Intensidad"
 
 #: htdocs/luci-static/resources/view/footstrap/appearance.js:343
-#: htdocs/luci-static/resources/view/footstrap/appearance.js:350
 msgctxt "footstrap"
 msgid "Submenus"
 msgstr "Submenús"

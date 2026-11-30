@@ -236,7 +236,7 @@ function glassAxis(key, sdKey, prop, attr) {
 const CARD_OP = glassAxis('fs-card-opacity', 'card_opacity', '--fs-card-opacity', 'data-glass');
 const BAR_OP = glassAxis('fs-bar-opacity', 'bar_opacity', '--fs-bar-opacity', 'data-glass-bar');
 /* how the glass is made: Flat (own colours, no blur), Frosted (a veil of ink, blurred) or Acrylic */
-/* Submenus On hover / On click: 'click' keeps the bar dropdowns and rail flyouts shut until clicked, as a tap does
+/* Open submenus On hover / On click: 'click' keeps the bar dropdowns and rail flyouts shut until clicked, as a tap does
  * (20-shell.css drops their :hover rules, fs-chrome.js stops a pointer closing them); 'hover' = bare :root */
 const SUBMENU_OPEN = enumAxis('fs-submenu-open', 'data-submenu-open', 'click', 'hover');
 const MATERIALS = [ 'flat', 'acrylic' ];	/* the non-default values; 'frosted' = bare :root */

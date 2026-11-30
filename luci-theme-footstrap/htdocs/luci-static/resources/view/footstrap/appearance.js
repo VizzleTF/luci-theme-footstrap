@@ -347,7 +347,7 @@ function build() {
 
 		/* the bar's dropdowns and the rail's flyouts; the expanded sidebar's accordion opens on a
 		 * click in either mode, so this row stays in every layout */
-		group(_('Submenus', 'footstrap'), (label) => segCtl(axes.submenuOpen.current(), [
+		group(_('Open submenus', 'footstrap'), (label) => segCtl(axes.submenuOpen.current(), [
 			[ 'hover', _('On hover', 'footstrap') ],
 			[ 'click', _('On click', 'footstrap') ]
 		], bump(axes.submenuOpen.apply), label)),
