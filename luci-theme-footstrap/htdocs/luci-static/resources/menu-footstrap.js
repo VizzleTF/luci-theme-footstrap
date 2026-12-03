@@ -95,7 +95,7 @@ function wireSearch() {
 /* The three template globals Status -> Overview needs (progressbar, renderBox, renderBadge), which
  * stock includes call bare and an SPA arrival never defines. */
 function ensureOverviewHelpers() {
-	/* Adapted copies of LuCI's admin_status/index.ut (window.L, an array child for E(), the title
+	/* Adapted copies of LuCI's admin_status/index.ut (ui.itemlist, an array child for E(), the title
 	   string hoisted into `reading`); keep the shape, `var`s included, so a diff against upstream
 	   stays readable when it changes. */
 	if (typeof window.progressbar !== 'function')
@@ -115,7 +115,7 @@ function ensureOverviewHelpers() {
 	if (typeof window.renderBox !== 'function')
 		window.renderBox = function(title, active, childs) {
 			childs = childs || [];
-			childs.unshift(window.L.itemlist(E('span'), [].slice.call(arguments, 3)));
+			childs.unshift(ui.itemlist(E('span'), [].slice.call(arguments, 3)));
 			return E('div', { class: 'ifacebox' }, [
 				E('div', { class: 'ifacebox-head center ' + (active ? 'active' : '') },
 					E('strong', [title])),
@@ -126,7 +126,7 @@ function ensureOverviewHelpers() {
 		window.renderBadge = function(icon, title) {
 			return E('span', { class: 'ifacebadge' }, [
 				E('img', { src: icon, title: title || '' }),
-				window.L.itemlist(E('span'), [].slice.call(arguments, 2))
+				ui.itemlist(E('span'), [].slice.call(arguments, 2))
 			]);
 		};
 }
