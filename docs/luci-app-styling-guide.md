@@ -483,7 +483,7 @@ Do the work in `render()`.
 
 Why: a leftover `setInterval` keeps running on every page after yours.
 
-Register pollers through `L.Poll`; LuCI stops them for you. Clear any other `setInterval` yourself.
+Register pollers with the `poll` class (`'require poll'`, `poll.add()`); LuCI stops them for you. Clear any other `setInterval` yourself.
 
 ### P-3. You MUST NOT append lasting nodes to `document.body`
 
