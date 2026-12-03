@@ -706,9 +706,9 @@ function bootDocumentIsOurs() {
 }
 
 /* ---- the boot contract: the luci-base surfaces this router calls ----
- * All but `poll.queue`, which is internal, are documented luci-base API. Existence is checked once
- * at boot, and a missing name turns the router off: the page is the server-dispatched MPA and the
- * console names the gone surface. */
+ * All but `poll.queue` and the `L.env` keys, which are internal, are documented luci-base API.
+ * Existence is checked once at boot, and a missing name turns the router off: the page is the
+ * server-dispatched MPA and the console names the gone surface. */
 const CONTRACT_FNS = [
 	'L.require',
 	'dom.content',
