@@ -1,5 +1,9 @@
 'use strict';
 'require baseclass';
+'require dom';
+'require poll';
+'require request';
+'require view as luciview';
 'require ui';
 'require rpc';
 'require fs-menutree as tree';
@@ -35,8 +39,8 @@ document.addEventListener('visibilitychange', () => {
 	try {
 		if (document.hidden) {
 			/* remembered so a manual pause (the "Refreshing" indicator) is not undone on show */
-			_pollWasActive = !!(L.Poll && L.Poll.active());
-			if (_pollWasActive) L.Poll.stop();
+			_pollWasActive = poll.active();
+			if (_pollWasActive) poll.stop();
 			for (const spec of _viewIntervals.values()) {
 				if (spec.live == null) continue;
 				_ci.call(window, spec.live);
@@ -49,7 +53,7 @@ document.addEventListener('visibilitychange', () => {
 				spec.live = _si.call(window, spec.fn, spec.ms, ...spec.rest);
 			}
 			/* never resume a poll the session can no longer answer (luci-base stopped it behind its modal) */
-			if (_pollWasActive && !_expired) L.Poll.start();
+			if (_pollWasActive && !_expired) poll.start();
 		}
 	} catch (e) { console.error('footstrap: the hidden-tab pause/resume threw', e); }
 });
@@ -58,7 +62,7 @@ function clearViewIntervals() {
 	for (const id of [ ..._viewIntervals.keys() ]) window.clearInterval(id);
 }
 function hidePollIndicatorIfEmpty() {
-	if (!(L.Poll && L.Poll.queue && L.Poll.queue.length === 0)) return;
+	if (!(poll.queue && poll.queue.length === 0)) return;
 	ui.hideIndicator('poll-status');
 }
 
@@ -111,9 +115,8 @@ function markAlive() {
 	console.warn('footstrap: the LuCI session answers again — client navigation is back on.');
 }
 function watchSession() {
-	const req = window.L.Request;
-	if (req && typeof req.addInterceptor === 'function')
-		req.addInterceptor((res) => {
+	if (typeof request.addInterceptor === 'function')
+		request.addInterceptor((res) => {
 			try {
 				if (res && res.status === 403 && res.headers &&
 				    res.headers.get('X-LuCI-Login-Required') === 'yes')
@@ -142,7 +145,7 @@ function watchSession() {
 function discard(el) {
 	const bin = document.createElement('div');
 	bin.appendChild(el);
-	window.L.dom.content(bin, null);
+	dom.content(bin, null);
 }
 
 /* ---- a page that parks nodes on <body> makes the next navigation a full load ----
@@ -439,7 +442,7 @@ function commitStage(stage, contentHost) {
 	live.setAttribute('data-page', page);
 	contentHost.setAttribute('data-page', page);
 	const nodes = Array.from(stage.view.childNodes);
-	window.L.dom.content(live, nodes);
+	dom.content(live, nodes);
 	dropStage(stage);
 }
 
@@ -611,10 +614,10 @@ function navigate(pathname, push, kbd) {
 		 * `tick % interval == 0`, so the outgoing tick makes the incoming poller wait up to a full
 		 * `pollinterval` (Wireless drew its station list at 4950 ms against ~360 ms on a full
 		 * load). stop()+start() is upstream's own sequence. */
-		L.Poll.queue.length = 0;
-		L.Poll.stop();
+		poll.queue.length = 0;
+		poll.stop();
 		clearViewIntervals();
-		L.Poll.start();
+		poll.start();
 		const uciWarm = flushUciCache();
 
 		/* Keep <body data-page> in sync with the route: chrome modules read it as the route'S identity,
@@ -643,7 +646,7 @@ function navigate(pathname, push, kbd) {
 			.then(() => RT.require(className))
 			.finally(() => { if (!cached) sheets.attributeTo(null, gen); })
 			.then((view) => {
-				if (!(view instanceof RT.view))
+				if (!(view instanceof luciview))
 					throw new TypeError('Loaded class ' + className + ' is not a view');
 				if (cached) new view.constructor();
 				return painted;
@@ -703,14 +706,14 @@ function bootDocumentIsOurs() {
 }
 
 /* ---- the boot contract: the luci-base surfaces this router calls ----
- * These were never an API (`L.Poll` is a deprecated alias). Existence is checked once at boot, and
- * a missing name turns the router off: the page is the server-dispatched MPA and the console names
- * the gone surface. */
+ * All but `poll.queue` and the `L.env` keys, which are internal, are documented luci-base API.
+ * Existence is checked once at boot, and a missing name turns the router off: the page is the
+ * server-dispatched MPA and the console names the gone surface. */
 const CONTRACT_FNS = [
 	'L.require',
-	'L.dom.content',
-	'L.Poll.start/stop',
-	'L.Request.addInterceptor',
+	'dom.content',
+	'poll.start/stop',
+	'request.addInterceptor',
 	'rpc.addInterceptor',
 	'ui.hideModal',
 	'ui.hideIndicator'
@@ -719,7 +722,7 @@ const CONTRACT_FNS = [
 function hasFns(path) {
 	const seg = path.split('.');
 	const leaf = seg.pop();
-	let node = { L: window.L, ui: ui, rpc: rpc }[seg.shift()];
+	let node = { L: window.L, ui: ui, rpc: rpc, dom: dom, poll: poll, request: request }[seg.shift()];
 	for (const k of seg) node = node[k];
 	return leaf.split('/').every((n) => typeof node[n] === 'function');
 }
@@ -732,7 +735,7 @@ const CONTRACT_REST = [
 		return !!env && [ 'base_url', 'dispatchpath', 'requestpath', 'pathinfo', 'nodespec' ]
 			.every((k) => k in env);
 	} ],
-	[ 'L.Poll.queue', () => Array.isArray(window.L.Poll.queue) ]
+	[ 'poll.queue', () => Array.isArray(poll.queue) ]
 ];
 
 function contractBreaks() {
@@ -808,7 +811,7 @@ function wireRouter() {
 
 /* ---- the poll-status pill must not outlive the poll it reports on ----
  * LuCI shows the pill on `poll-start`, flips it to "Paused" on `poll-stop` and never hides it. The
- * queue empties through navigate()'s teardown and `L.Poll.remove()`, both reaching `L.Poll.stop()`.
+ * queue empties through navigate()'s teardown and `poll.remove()`, both reaching `poll.stop()`.
  * The hide runs a microtask later, after luci.js's own `poll-stop` listener. */
 document.addEventListener('poll-stop', () => {
 	queueMicrotask(hidePollIndicatorIfEmpty);

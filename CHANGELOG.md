@@ -1,5 +1,9 @@
 ## [Unreleased]
 
+### Changed
+
+- **Navigation without page reloads keeps working once LuCI removes its deprecated `L.dom`, `L.Poll`, `L.Request` and `L.view` aliases.** The theme used these aliases, which luci-base has marked deprecated since 2020, and checks for them at startup. Without them it switches navigation without page reloads off and every click becomes a full page load. It now loads the classes with `require` directives, which work on 24.10 and newer.
+
 ### Fixed
 
 - **The Submenus row added in 0.14.22 for hover or click is called Open submenus.** It sat under the Keep open / Auto-collapse row, which is also called Submenus, so the Interface tab showed two identical labels for different settings.

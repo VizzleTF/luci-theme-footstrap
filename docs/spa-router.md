@@ -251,7 +251,7 @@ it would render nothing.
 
 ### A superseded render cannot be cancelled, so it is given its own page to paint into
 
-`L.Request` is XHR that never exposes its `xhr` handle, so there is nothing to abort.
+`request` is XHR that never exposes its `xhr` handle, so there is nothing to abort.
 `View.__init__` writes into whatever `document.getElementById('view')` returns when its render
 resolves.
 
@@ -334,17 +334,17 @@ Teardown runs once the previous render has finished.
 ### Polling restarts on an empty queue
 
 ```js
-L.Poll.queue.length = 0;   // the outgoing view's pollers
-L.Poll.stop();             // drop its tick, dispatch `poll-stop`
+poll.queue.length = 0;     // the outgoing view's pollers
+poll.stop();               // drop its tick, dispatch `poll-stop`
 clearViewIntervals();      // the outgoing view's bare setIntervals
-L.Poll.start();            // on an EMPTY queue: tick = 0, no timer armed
+poll.start();              // on an EMPTY queue: tick = 0, no timer armed
 ```
 
 LuCI runs a queue entry only when `tick % interval == 0`, so a surviving tick delays the incoming
 poller. `stop()` alone leaves `tick` null, and `Poll.add()` then never starts.
 
 A `poll-stop` listener hides the "Refreshing"/"Paused" pill, which LuCI never hides. It covers this
-teardown and a view's own `L.Poll.remove()`. The hide runs in `queueMicrotask()`, after luci.js's
+teardown and a view's own `poll.remove()`. The hide runs in `queueMicrotask()`, after luci.js's
 own listener, and declines on a non-empty queue.
 
 ### The uci cache is dropped and reloaded
@@ -359,7 +359,7 @@ Why: `network.js` loads them once per document.
 
 | Rule | Detail |
 |---|---|
-| `clearViewIntervals()` clears every bare `window.setInterval` the hooks tracked | `L.Poll`'s own tick is not swept |
+| `clearViewIntervals()` clears every bare `window.setInterval` the hooks tracked | `poll`'s own tick is not swept |
 | What the router removes by hand goes through `discard()`, never `remove()` | only `dom.content()` deletes a `dom.registry` entry |
 | The router names no navigation callback | a module registers with `onNavigate(fn)`, so a module that is not installed cannot break the chrome |
 
@@ -433,8 +433,8 @@ Why: two requests for one URL are not coalesced.
 
 ## A hidden tab pauses polling
 
-A hidden tab does `L.Poll.stop()` with the queue intact, and disarms every registered view
-interval. Showing the tab re-arms them and does `L.Poll.start()`.
+A hidden tab does `poll.stop()` with the queue intact, and disarms every registered view
+interval. Showing the tab re-arms them and does `poll.start()`.
 
 Only what the router paused is resumed (`_pollWasActive`). So a pause the user set through the
 "Refreshing" indicator holds.
@@ -501,7 +501,7 @@ Instead, the first click after expiry is a full load that lands on the login for
 
 | Interceptor | Signal |
 |---|---|
-| `L.Request.addInterceptor` | a `403` carrying `X-LuCI-Login-Required: yes` |
+| `request.addInterceptor` | a `403` carrying `X-LuCI-Login-Required: yes` |
 | `rpc.addInterceptor` | an `error` on the `session.access` probe luci-base fires after a `-32002` |
 
 `access: false` is not a dead session, because it is also an ACL answer. A `session.access`
@@ -532,5 +532,5 @@ Neither interceptor may throw, or luci-base would reject the caller's request.
 |---|---|
 | a departing view's `setTimeout` and rAF | a blind cancel would break `ui.js` and `fs-fit.js`'s `frame()` coalescer; a view that needs a cancel gets a targeted one through `onNavigate` |
 | a view's global listeners | most are registered once at module eval, so removing them is one-way |
-| in-flight responses | `L.Request` accepts no `signal`; the generation counter keeps them harmless |
+| in-flight responses | `request` accepts no `signal`; the generation counter keeps them harmless |
 | `history.scrollRestoration = 'manual'` and the Navigation API | not used |

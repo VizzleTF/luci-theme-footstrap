@@ -471,7 +471,7 @@ pass.
   straight after the login redirect.
 - The tree arrives rooted at `admin`, so the walk starts with an empty path. Seeding `admin` yields
   `/admin/admin/...`: a sweep of 404s that reads as a clean run.
-- The tree has 30 s to load. `L.Request` has no clock. A stand that stopped answering while the menu
+- The tree has 30 s to load. `request` has no clock. A stand that stopped answering while the menu
   loaded used to hold the caller to its step's timeout.
 - A timeout is a `StandDown` only when LuCI's root then stays silent for a minute (`stoodDown()`).
   Otherwise it is an error the caller judges.
