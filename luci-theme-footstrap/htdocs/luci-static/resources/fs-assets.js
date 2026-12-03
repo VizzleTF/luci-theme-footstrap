@@ -269,7 +269,7 @@ const PATTERN = assetAxis({
 	}
 });
 
-/* The photo: cgi-upload is L.ui.uploadFile's endpoint, authorised by the ACL for BG_PATH. */
+/* The photo: cgi-upload is ui.uploadFile's endpoint, authorised by the ACL for BG_PATH. */
 const LOGIN_BG = assetAxis({
 	path: BG_PATH, filename: 'login-bg', field: 'login_bg',
 	apply: (tok) => axes.loginBg.apply(tok),
