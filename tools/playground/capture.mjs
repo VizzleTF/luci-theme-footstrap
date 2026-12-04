@@ -142,8 +142,8 @@ async function main() {
 	const rpc = {};
 	const staticSeen = new Set();
 
-	/* Playwright never awaits a `page.on('response')` handler, so a body read still in flight at the
-	 * next `goto` or `browser.close()` failed silently and dropped its data. `track` files the
+	/* Playwright never awaits a route handler for the caller, so a recording still in flight at the
+	 * next `goto` or `browser.close()` would fail unseen and drop its data. `track` files the
 	 * promise here; `drain` runs before every navigation or close and decides what a rejected read
 	 * is worth. */
 	let pending = [];
@@ -181,19 +181,63 @@ async function main() {
 		throw new Error(`playground/capture: ${what}`);
 	}
 
-	async function recordStatic(response) {
-		const request = response.request();
-		if (request.method() !== 'GET') return;
-		let url;
-		try { url = new URL(response.url()); } catch (e) { return; }
-		if (!url.pathname.startsWith('/luci-static/')) return;
+	/* Every body is recorded from `route.fetch()` and only then handed to the page (`route.fulfill`).
+	 * Reading `response.body()` off a `response` event asked CDP for its copy instead, which
+	 * Chromium drops once its page navigates away: in run 47174100700 login()'s landing dashboard
+	 * was still loading view/dashboard/lib/history.js when teardown() left it, and staticSeen had
+	 * already claimed the file, so the overview page's own load of it was skipped too. Fetching the
+	 * file again from node would record a second request, not the one the page got, and leave the
+	 * ubus replies and the documents on the old read. Here the page cannot receive a byte
+	 * this recorder was not given first, so there is no copy left to lose. `pick` names what to
+	 * record of a request, or returns nothing to let it pass untouched. */
+	async function recordThrough(ctx, pick) {
+		await ctx.route((url) => url.origin === origin, (route) => {
+			const take = pick(route.request());
+			if (!take) return route.fallback();
+			const done = (async () => {
+				let response;
+				/* maxRedirects 0: the browser follows a redirect itself, so its URL stays honest */
+				try { response = await route.fetch({ maxRedirects: 0, timeout: FETCH_TIMEOUT_MS }); }
+				catch (e) { await route.abort().catch(() => {}); throw e; }
+				const body = await response.body();
+				take.save(body);
+				/* the body above is already decoded; a page that navigated away has no request left
+				 * to fulfil, and its recording is complete either way */
+				const headers = { ...response.headers() };
+				delete headers['content-encoding'];
+				delete headers['content-length'];
+				await route.fulfill({ status: response.status(), headers, body }).catch(() => {});
+			})();
+			track(take.label, done);
+			return done.catch(() => {});
+		});
+	}
+
+	function pickStatic(request, prefix = '') {
+		if (request.method() !== 'GET') return null;
+		const url = new URL(request.url());
+		if (!url.pathname.startsWith('/luci-static/')) return null;
 		const rel = url.pathname.slice('/luci-static/'.length);
-		if (staticSeen.has(rel)) return;
+		if (staticSeen.has(rel)) return null;
 		staticSeen.add(rel);
-		let body;
-		try { body = await response.body(); }
-		catch (e) { throw new Error(`could not read body of "${rel}": ${e.message}`); }
-		writeFile(join(OUT, 'static', rel), body);
+		return {
+			label: `${prefix}${describePendingRequest('GET', request.url(), null)}`,
+			save: (body) => writeFile(join(OUT, 'static', rel), body),
+		};
+	}
+
+	/* The raw server document of each navigation, by URL, for the page loop to write out. */
+	const docs = new Map();
+	function pickDocument(request, prefix = '') {
+		if (request.method() !== 'GET' || request.resourceType() !== 'document') return null;
+		return {
+			label: `${prefix}${describePendingRequest('GET', request.url(), null)}`,
+			save: (body) => docs.set(request.url(), body),
+		};
+	}
+	function takeDocument(url) {
+		if (!docs.has(url)) throw new Error(`playground/capture: no document recorded for ${url}`);
+		return docs.get(url);
 	}
 
 	/* Unauthenticated on purpose, in its OWN context so no cookie from the logged-in session below
@@ -202,35 +246,33 @@ async function main() {
 	 * there to read once the load settles. */
 	const loginContext = await browser.newContext();
 	await sealToRouter(loginContext, stand.base);
+	await recordThrough(loginContext, (r) => pickDocument(r, 'login ') || pickStatic(r, 'login '));
 	const loginPage = await loginContext.newPage();
-	loginPage.on('response', (response) =>
-		track(`login ${describePendingRequest('GET', response.url(), null)}`, recordStatic(response)));
 	/* on the pair, not the goto: against a hung uhttpd the response wait may time out first */
-	const [ loginResponse ] = await Promise.all([
+	await Promise.all([
 		loginPage.waitForResponse((r) => r.request().resourceType() === 'document', { timeout: 30000 }),
 		loginPage.goto(stand.base, { waitUntil: 'load' }),
 	]).catch((e) => { throw unreached(e, stand.id, stand.base); });
 	await loginPage.waitForTimeout(SETTLE_MS);
 	await drain('login page');
-	writeFile(join(OUT, 'docs', 'login.html'), await loginResponse.body());
+	writeFile(join(OUT, 'docs', 'login.html'), takeDocument(loginPage.url()));
 	await loginContext.close();
 
 	const context = await browser.newContext();
 	await sealToRouter(context, stand.base);
 	const page = await context.newPage();
 
-	/* `gate` tells a stale response (one that arrived after its own page was navigated away from)
-	 * from a current one; `activity` is `waitForQuiet`'s in-flight half, now tagged and read by the
+	/* `gate` numbers each page's generation, so an ubus reply that lands after its own page was
+	 * torn down is told from a current one (`pickUbus`); `activity` is `waitForQuiet`'s in-flight half, now tagged and read by the
 	 * SAME generation (`lib.mjs`'s `createActivityTracker` doc comment) so a request the outgoing page
 	 * abandons on navigation cannot hold the NEXT page's quiet window open forever. `teardown()` below
 	 * (`about:blank` + `bump()` + `prune()`) runs right before each page's `goto`; `login(page, …)`'s
-	 * OWN navigation runs at generation 0. Both listeners are wired BEFORE `login()` so the dashboard
+	 * OWN navigation runs at generation 0. The listeners and the recorder are wired BEFORE `login()` so the dashboard
 	 * `login()` lands on is covered from its very first request, not just the pages this loop below
 	 * explicitly asks for. */
 	const gate = createGenerationGate();
 	const activity = createActivityTracker();
 	page.on('request', (request) => {
-		gate.tag(request);
 		if (isSameOrigin(request.url())) activity.start(request, gate.current());
 	});
 	const settleActivity = (request) => { if (isSameOrigin(request.url())) activity.finish(request); };
@@ -241,8 +283,8 @@ async function main() {
 	 * navigation, so `activity`'s in-flight set never sees one settle (root cause, `lib.mjs`'s
 	 * `createActivityTracker` doc comment). `about:blank` is a navigation CDP fully waits out, unlike
 	 * `goto()`'s own `load` racing a still-firing XHR, so whatever the outgoing page never finished is
-	 * gone by the time the NEXT generation's quiet window starts being measured — `bump()` first so a
-	 * response still arriving from the torn-down page reads as stale (`gate.isCurrent`), `prune()`
+	 * gone by the time the NEXT generation's quiet window starts being measured — `bump()` first so an
+	 * ubus reply still arriving for the torn-down page is not recorded (`pickUbus`), `prune()`
 	 * after so it stops counting toward `activity.quiet()` either. */
 	async function teardown() {
 		await page.goto('about:blank', { waitUntil: 'load' });
@@ -255,38 +297,28 @@ async function main() {
 	 * SAME calls run again, and get recorded then, the moment the loop below reloads that page for
 	 * real. Not a gap: `pages.json`'s entries are always freshly navigated to, cache cleared first. */
 	let ubuspath = null;
-	page.on('response', (response) => {
-		const request = response.request();
-		/* Stale generation: its own page is gone, CDP may have already discarded this resource —
-		 * skip outright rather than attempt a read that would throw (`recordStatic`, the ubus read
-		 * below) over a byte range capture.mjs no longer needs and the page no longer has. */
-		if (!gate.isCurrent(request)) return;
-		if (request.method() !== 'GET' && request.method() !== 'POST') return;
-		if (request.method() === 'GET') {
-			track(describePendingRequest('GET', response.url(), null), recordStatic(response));
-			return;
-		}
-		if (!ubuspath) return;
-
-		let url;
-		try { url = new URL(response.url()); } catch (e) { return; }
-		if (url.pathname !== ubuspath) return;
-
+	function pickUbus(request) {
+		if (!ubuspath || request.method() !== 'POST' || new URL(request.url()).pathname !== ubuspath)
+			return null;
 		const postData = request.postData();
-		track(describePendingRequest('POST', response.url(), postData), (async () => {
-			const reqEntries = splitBatch(postData || '{}');
-			let text;
-			try { text = await response.text(); }
-			catch (e) { throw new Error(`could not read ubus response body: ${e.message}`); }
-			let resBody;
-			try { resBody = JSON.parse(text); }
-			catch (e) { return; /* not a JSON-RPC exchange, or the router answered with something else */ }
-			const resEntries = Array.isArray(resBody) ? resBody : [ resBody ];
-			reqEntries.forEach(({ key }, i) => {
-				if (resEntries[i] !== undefined) rpc[key] = resEntries[i];
-			});
-		})());
-	});
+		/* the generation the call was made in: a reply landing after `teardown()` is the previous
+		 * page's state and must not overwrite this page's */
+		const generation = gate.current();
+		return {
+			label: describePendingRequest('POST', request.url(), postData),
+			save: (body) => {
+				if (generation !== gate.current()) return;
+				let resBody;
+				try { resBody = JSON.parse(body.toString('utf8')); }
+				catch (e) { return; /* not a JSON-RPC exchange, or the router answered with something else */ }
+				const resEntries = Array.isArray(resBody) ? resBody : [ resBody ];
+				splitBatch(postData || '{}').forEach(({ key }, i) => {
+					if (resEntries[i] !== undefined) rpc[key] = resEntries[i];
+				});
+			},
+		};
+	}
+	await recordThrough(context, (r) => pickDocument(r) || pickStatic(r) || pickUbus(r));
 
 	await login(page, stand.base, stand.id);
 
@@ -354,7 +386,7 @@ async function main() {
 				+ `missing: ${missing.length ? missing.join(', ') : 'none'}`);
 		}
 		await drain(`page "${p}"`);
-		writeFile(join(OUT, 'docs', `${p}.html`), await response.body());
+		writeFile(join(OUT, 'docs', `${p}.html`), takeDocument(url));
 	}
 
 	/* `overlay.json` can turn a radio "up" or hand it a signal reading the container never had, and

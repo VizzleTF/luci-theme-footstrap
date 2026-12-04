@@ -46,8 +46,11 @@ DEBS="${PW_DEB_CACHE:-}"
 # so that one only seeds apt below.
 if [ "${PW_DEB_EXACT:-}" = true ] && ls "$DEBS"/*.deb >/dev/null 2>&1; then
 	log="${RUNNER_TEMP:-/tmp}/pw-dpkg.log"
+	# --auto-deconfigure: dpkg unpacks in glob order, not apt's, so an upgrade whose new version
+	# Breaks the old version of a package later in the set (icu-devtools 74.2-1ubuntu3.2 vs the
+	# image's libicu-dev 3.1) is refused and leaves both half-installed without it.
 	# shellcheck disable=SC2024 # the log is the runner's, not root's
-	if sudo -n env DEBIAN_FRONTEND=noninteractive dpkg -i --force-confold "$DEBS"/*.deb >"$log" 2>&1; then
+	if sudo -n env DEBIAN_FRONTEND=noninteractive dpkg -i --auto-deconfigure --force-confold "$DEBS"/*.deb >"$log" 2>&1; then
 		still=
 		for engine in $missing; do launches "$engine" || still="$still $engine"; done
 		[ -n "$still" ] || { echo "ci-playwright:$missing launch from $DEBS, apt not run."; exit 0; }
