@@ -228,7 +228,7 @@ const SAMPLE = async ([ secs, tol, still, y0 ]) => {
 		rows: view.textContent.includes('anchor-check-'),
 		/* ms from the last wheel event the page saw to the start, for the log */
 		lag: Math.round(t0 - (window.__acWheelAt || t0)),
-		reads: (() => { const mos = (window.__acTrace || []).filter((x) => x[0] === 'mo' && x[1] >= t0).map((x) => x[1]); const out = {}; for (const r of (window.__acReads || [])) { const near = mos.find((m) => r[0] >= m - 60 && r[0] <= m + 150); if (near == null) continue; const k = Math.round(near - t0) + ' ' + r[1] + ' ' + r[2]; out[k] = (out[k] || 0) + 1; } return out; })(),
+		reads: (() => { const mos = (window.__acTrace || []).filter((x) => x[0] === 'mo' && x[1] >= t0).map((x) => x[1]); const out = {}; for (const r of (window.__acReads || [])) { const near = mos.find((m) => r[0] >= m - 100 && r[0] <= m + 200); if (near == null) continue; const k = Math.round(near - t0) + ' ' + r[1] + ' ' + r[2] + ' AFTER ' + r[3]; out[k] = (out[k] || 0) + 1; } return out; })(),
 		trace: { t0: Math.round(t0), wall0: Date.now() - Math.round(performance.now() - t0), geo0, geo1: geo(), frames, ros, ev: (window.__acTrace || []).filter((x) => x[1] >= t0) } };
 };
 
@@ -246,20 +246,42 @@ const TRACE_INIT = () => {
 	if (document.documentElement) mo(); else document.addEventListener('DOMContentLoaded', mo);
 	/* who reads layout: every call of a layout-reading API, with its caller */
 	const R = (window.__acReads = []);
-	const who = () => { const st = (new Error().stack || '').split('\n').filter((l) => !/anchor-check|__ac|^Error/.test(l)); return st.slice(0, 3).map((l) => l.replace(/^.*\/(luci-static|cgi-bin)\//, '').replace(/\?v=[^:]*/, '').trim()).join(' < '); };
+	const who = () => { const st = (new Error().stack || '').split('\n').filter((l) => !/anchor-check|__ac|^Error/.test(l)); return st.slice(2, 6).map((l) => l.replace(/^.*\/(luci-static|cgi-bin)\//, '').replace(/\?v=[^:]*/, '').trim()).join(' < '); };
+	/* a read after a write is a forced layout (getComputedStyle: a style flush, counted apart) */
+	let dirty = null;
+	const rd = (name) => {
+		if (window.__acSelf || !dirty || R.length > 50000) return;
+		R.push([ performance.now(), name === 'getComputedStyle' ? 'S' : 'L', who(), dirty ]);
+		if (name !== 'getComputedStyle') dirty = null;
+	};
+	const wr = (name) => { if (!dirty && !window.__acSelf) dirty = name + ' ' + who(); };
+	const wrap = (proto, name) => { const f = proto[name]; if (typeof f !== 'function') return; proto[name] = function () { wr(name); return f.apply(this, arguments); }; };
+	for (const n of [ 'add', 'remove', 'toggle', 'replace' ]) wrap(DOMTokenList.prototype, n);
+	for (const n of [ 'setAttribute', 'removeAttribute', 'toggleAttribute', 'replaceChildren', 'append', 'prepend', 'remove', 'before', 'after' ]) wrap(Element.prototype, n);
+	for (const n of [ 'appendChild', 'insertBefore', 'removeChild', 'replaceChild' ]) wrap(Node.prototype, n);
+	wrap(CSSStyleDeclaration.prototype, 'setProperty');
+	wrap(CSSStyleDeclaration.prototype, 'removeProperty');
+	for (const n of [ 'minHeight', 'height', 'display', 'width', 'maxHeight', 'transform', 'top' ]) {
+		const d = Object.getOwnPropertyDescriptor(CSSStyleDeclaration.prototype, n);
+		if (d && d.set) Object.defineProperty(CSSStyleDeclaration.prototype, n, { ...d, set(v) { wr('style.' + n); return d.set.call(this, v); } });
+	}
+	for (const [ proto, n ] of [ [ Node.prototype, 'textContent' ], [ Element.prototype, 'innerHTML' ], [ Element.prototype, 'className' ], [ HTMLElement.prototype, 'hidden' ] ]) {
+		const d = Object.getOwnPropertyDescriptor(proto, n);
+		if (d && d.set) Object.defineProperty(proto, n, { ...d, set(v) { wr(n); return d.set.call(this, v); } });
+	}
 	const tap = (proto, name, kind) => {
 		const d = Object.getOwnPropertyDescriptor(proto, name);
 		if (!d) return;
-		if (kind === 'get') Object.defineProperty(proto, name, { ...d, get() { if (!window.__acSelf && R.length < 200000) R.push([ performance.now(), name, who() ]); return d.get.call(this); } });
-		else { const f = d.value; proto[name] = function () { if (!window.__acSelf && R.length < 200000) R.push([ performance.now(), name, who() ]); return f.apply(this, arguments); }; }
+		if (kind === 'get') Object.defineProperty(proto, name, { ...d, get() { rd(name); return d.get.call(this); } });
+		else { const f = d.value; proto[name] = function () { rd(name); return f.apply(this, arguments); }; }
 	};
 	for (const n of [ 'getBoundingClientRect', 'getClientRects', 'scrollIntoView' ]) tap(Element.prototype, n, 'fn');
 	for (const n of [ 'scrollTop', 'scrollHeight', 'clientWidth', 'clientHeight', 'scrollWidth' ]) tap(Element.prototype, n, 'get');
 	for (const n of [ 'offsetHeight', 'offsetWidth', 'offsetTop' ]) tap(HTMLElement.prototype, n, 'get');
 	for (const n of [ 'elementFromPoint', 'elementsFromPoint' ]) tap(Document.prototype, n, 'fn');
-	const gcs = window.getComputedStyle; window.getComputedStyle = function () { if (!window.__acSelf && R.length < 200000) R.push([ performance.now(), 'getComputedStyle', who() ]); return gcs.apply(this, arguments); };
+	const gcs = window.getComputedStyle; window.getComputedStyle = function () { rd('getComputedStyle'); return gcs.apply(this, arguments); };
 	const sy = Object.getOwnPropertyDescriptor(window, 'scrollY');
-	if (sy && sy.get) Object.defineProperty(window, 'scrollY', { ...sy, get() { if (!window.__acSelf && R.length < 200000) R.push([ performance.now(), 'scrollY', who() ]); return sy.get.call(this); } });
+	if (sy && sy.get) Object.defineProperty(window, 'scrollY', { ...sy, get() { rd('scrollY'); return sy.get.call(this); } });
 };
 
 /* An engine without scroll anchoring, as the theme sees one: the platform says so, and nothing anchors. */
