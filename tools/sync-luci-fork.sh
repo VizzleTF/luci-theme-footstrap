@@ -49,7 +49,7 @@ rsync -a --delete \
 # which means the copy that is already in that tree must be left exactly where it is.
 for stale in styles build-css.sh mangle-tokens.sh mangle-classes.sh strip-build.sh \
              build-apk.sh dev-sync.sh update-po.sh luci-upstream.pin README.md; do
-	rm -rf "$OUT/$stale"
+	rm -rf "${OUT:?}/$stale"
 done
 
 # Modes come from the theme repo's INDEX, never the worktree: core.fileMode=false here means a file

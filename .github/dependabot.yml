@@ -1,7 +1,9 @@
-# Version-tag pins rot without this (actions/* on @vN, owfeed/* on @vX.Y.Z; no
-# SHA pin is left). A pinned action is only a decision anyone made if
-# something proposes the update as a diff; otherwise it is a version nobody chose
-# that stops receiving fixes -- the failure mode of pinning without automation.
+# Pins rot without this. actions/* and owfeed's release workflow are pinned by commit SHA with the
+# tag in a comment, which Dependabot moves together; a moved or re-pushed tag cannot change what
+# runs, and the release workflow is handed the signing keys. owfeed's setup actions stay on a
+# release tag (@vX.Y.Z): they install the owfeed or owlab release their own tag names and verify
+# its build attestation. A pinned action is only a decision anyone made if something proposes the
+# update as a diff; otherwise it is a version nobody chose that stops receiving fixes.
 #
 # This repository sat two owfeed releases behind for exactly that reason: a pin
 # nobody was reminded about.

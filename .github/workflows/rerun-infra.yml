@@ -9,6 +9,7 @@
 name: rerun-infra
 
 on:
+  # zizmor: ignore[dangerous-triggers] reads the run over the API only, never checks out or runs its code
   workflow_run:
     workflows: [Build LuCI theme packages]
     types: [completed]

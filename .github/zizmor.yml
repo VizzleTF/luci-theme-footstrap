@@ -1,0 +1,9 @@
+rules:
+  unpinned-uses:
+    config:
+      policies:
+        # owfeed's setup actions install the release named by their own `uses:` tag (a SHA ref
+        # falls back to "latest"), and verify the binary's build attestation themselves.
+        "owfeed/owfeed/setup": ref-pin
+        "owfeed/owlab/setup": ref-pin
+        "*": hash-pin
