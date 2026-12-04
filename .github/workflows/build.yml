@@ -160,99 +160,17 @@ jobs:
           [ "$run" = false ] || run=true
           echo "RUN=$run" | tee -a "$GITHUB_ENV"
       - if: env.RUN == 'true'
-        id: owlab
-        uses: owfeed/owlab/setup@v0.7.0
-      # The extras and compliance files owlab fetches by URL (pinned releases): a GitHub hiccup on
-      # any of them failed the build of the router. owlab fetches only the router it builds, so the
-      # key names the router.
-      - if: env.RUN == 'true'
-        id: owlabfetch
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
-        with:
-          path: .owlab/cache
-          key: owlab-fetch-${{ matrix.router }}-${{ hashFiles('owlab.yaml') }}-${{ steps.owlab.outputs.version }}
-      # The router image a green e2e saved this week (its last steps, below), which
-      # tools/ci-stand.sh starts as it is: building one is about a minute of downloads from
-      # downloads.openwrt.org, ghcr.io and GitHub. The week bounds how long a stand keeps the feed
-      # packages it was built with; another owlab.yaml or owlab is another image at once.
-      - if: env.RUN == 'true'
-        id: week
-        run: echo "week=$(date -u +%G-W%V)" >> "$GITHUB_OUTPUT"
-      - if: env.RUN == 'true'
         id: stand
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        uses: ./.github/actions/stand
         with:
-          path: ~/.cache/owlab-stand
-          key: owlab-stand-${{ matrix.router }}-${{ runner.arch }}-${{ hashFiles('owlab.yaml') }}-${{ steps.owlab.outputs.version }}-${{ steps.week.outputs.week }}
-      - if: env.RUN == 'true'
-        name: Start the router in the background
-        run: |
-          (sh tools/ci-stand.sh ${{ matrix.router }}; echo $? > "$RUNNER_TEMP/owlab-up.tmp" && mv "$RUNNER_TEMP/owlab-up.tmp" "$RUNNER_TEMP/owlab-up.rc") \
-            > "$RUNNER_TEMP/owlab-up.log" 2>&1 < /dev/null &
-      - if: env.RUN == 'true'
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
-        with:
-          node-version: '22'
-          cache: ${{ !startsWith(github.ref, 'refs/tags/') && 'npm' || '' }}  # zizmor: ignore[cache-poisoning] off on tags
-      - if: env.RUN == 'true'
-        run: sh tools/ci-retry.sh 300 npm ci
-      - if: env.RUN == 'true'
-        id: pw
-        run: |
-          {
-            echo "version=$(node -p "require('playwright/package.json').version")"
-            echo "os=$ImageOS"
-          } >> "$GITHUB_OUTPUT"
-      - if: env.RUN == 'true'
-        id: browsers
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ steps.pw.outputs.os }}-${{ steps.pw.outputs.version }}-chromium-shell
-      - if: env.RUN == 'true'
-        run: sh tools/ci-playwright.sh chromium
-      - if: env.RUN == 'true' && steps.browsers.outputs.cache-hit != 'true'
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
-        with:
-          path: ~/.cache/ms-playwright
-          key: ${{ steps.browsers.outputs.cache-primary-key }}
-      - if: env.RUN == 'true'
-        id: owfeedsetup
-        uses: owfeed/owfeed/setup@v0.5.6
-      - if: env.RUN == 'true'
-        id: owfeed
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
-        with:
-          path: ~/.cache/owfeed
-          key: owfeed-${{ runner.os }}-${{ hashFiles('owfeed.lock') }}-${{ steps.owfeedsetup.outputs.version }}
-      - if: env.RUN == 'true'
-        timeout-minutes: 15
-        run: FOOTSTRAP_VERSION=9999.0.0 ./tools/stage.sh && CI_RETRY_ON=8 sh tools/ci-retry.sh 240 owfeed build
-      - if: env.RUN == 'true' && steps.owfeed.outputs.cache-hit != 'true'
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
-        with:
-          path: ~/.cache/owfeed
-          key: ${{ steps.owfeed.outputs.cache-primary-key }}
+          router: ${{ matrix.router }}
+          build-package: 'true'
       # --clobber: a retry must be allowed to overwrite the file a broken attempt left half-written.
       - if: env.RUN == 'true'
         name: Download the last release
         env:
           GH_TOKEN: ${{ github.token }}
         run: sh tools/ci-retry.sh 120 gh release download --clobber --repo "$GITHUB_REPOSITORY" --pattern '${{ matrix.old }}' --dir old
-      # Up to three builds on a seven-minute clock each (tools/ci-stand.sh).
-      - if: env.RUN == 'true'
-        name: Wait for the router
-        timeout-minutes: 25
-        run: |
-          while [ ! -f "$RUNNER_TEMP/owlab-up.rc" ]; do sleep 2; done
-          cat "$RUNNER_TEMP/owlab-up.log"
-          exit "$(cat "$RUNNER_TEMP/owlab-up.rc")"
-      # Only after a build: a router started from the saved image fetched nothing.
-      - if: env.RUN == 'true' && steps.owlabfetch.outputs.cache-hit != 'true' && hashFiles('.owlab/cache/**') != ''
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
-        with:
-          path: .owlab/cache
-          key: ${{ steps.owlabfetch.outputs.cache-primary-key }}
       - if: env.RUN == 'true'
         timeout-minutes: 15
         run: node tools/e2e.mjs --router ${{ matrix.router }} --old old/${{ matrix.old }} --new ${{ matrix.new }} --out "$RUNNER_TEMP/e2e" --no-anchor
@@ -263,7 +181,7 @@ jobs:
       # rootfs tarball (the registry did not answer) is not saved: `owlab up --no-build` refuses an
       # image of other inputs, and every run of the week would load it only to build. The verdict is
       # in by now, so a save that fails is a warning.
-      - if: env.RUN == 'true' && steps.stand.outputs.cache-hit != 'true'
+      - if: env.RUN == 'true' && steps.stand.outputs.stand-cache-hit != 'true'
         id: standsave
         run: |
           if grep -q 'from the rootfs tarball' "$RUNNER_TEMP/owlab-up.log"; then
@@ -282,7 +200,7 @@ jobs:
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: ~/.cache/owlab-stand
-          key: ${{ steps.stand.outputs.cache-primary-key }}
+          key: ${{ steps.stand.outputs.stand-key }}
       - if: failure() && env.RUN == 'true'
         run: sh tools/ci-stand-state.sh ${{ matrix.router }} "$RUNNER_TEMP/e2e/stand.txt"
       - if: always() && env.RUN == 'true'
@@ -320,104 +238,12 @@ jobs:
           [ "$run" = false ] || run=true
           echo "RUN=$run" | tee -a "$GITHUB_ENV"
       - if: env.RUN == 'true'
-        id: owlab
-        uses: owfeed/owlab/setup@v0.7.0
-      - if: env.RUN == 'true'
-        id: owlabfetch
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
-        with:
-          path: .owlab/cache
-          key: owlab-fetch-${{ matrix.router }}-${{ hashFiles('owlab.yaml') }}-${{ steps.owlab.outputs.version }}
-      # e2e's saved router image, as there.
-      - if: env.RUN == 'true'
-        id: week
-        run: echo "week=$(date -u +%G-W%V)" >> "$GITHUB_OUTPUT"
-      - if: env.RUN == 'true'
         id: stand
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        uses: ./.github/actions/stand
         with:
-          path: ~/.cache/owlab-stand
-          key: owlab-stand-${{ matrix.router }}-${{ runner.arch }}-${{ hashFiles('owlab.yaml') }}-${{ steps.owlab.outputs.version }}-${{ steps.week.outputs.week }}
-      - if: env.RUN == 'true'
-        name: Start the router in the background
-        run: |
-          (sh tools/ci-stand.sh ${{ matrix.router }}; echo $? > "$RUNNER_TEMP/owlab-up.tmp" && mv "$RUNNER_TEMP/owlab-up.tmp" "$RUNNER_TEMP/owlab-up.rc") \
-            > "$RUNNER_TEMP/owlab-up.log" 2>&1 < /dev/null &
-      - if: env.RUN == 'true'
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
-        with:
-          node-version: '22'
-          cache: ${{ !startsWith(github.ref, 'refs/tags/') && 'npm' || '' }}  # zizmor: ignore[cache-poisoning] off on tags
-      - if: env.RUN == 'true'
-        run: sh tools/ci-retry.sh 300 npm ci
-      - if: env.RUN == 'true'
-        id: pw
-        run: |
-          {
-            echo "version=$(node -p "require('playwright/package.json').version")"
-            echo "image=$ImageOS-$ImageVersion"
-            echo "os=$ImageOS"
-          } >> "$GITHUB_OUTPUT"
-      - if: env.RUN == 'true'
-        id: browsers
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ steps.pw.outputs.os }}-${{ steps.pw.outputs.version }}-chromium-shell-firefox-webkit
-      # WebKit's apt libraries; keyed by the runner image, whose own packages they were resolved
-      # against. Only an exact hit is installed as it is (PW_DEB_EXACT); an older image's set seeds apt.
-      - if: env.RUN == 'true'
-        id: debs
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
-        with:
-          path: ~/.cache/playwright-debs
-          key: playwright-debs-${{ steps.pw.outputs.image }}-${{ steps.pw.outputs.version }}-webkit
-          restore-keys: playwright-debs-${{ steps.pw.outputs.os }}-
-      - if: env.RUN == 'true'
-        env:
-          PW_DEB_EXACT: ${{ steps.debs.outputs.cache-hit }}
-        run: PW_DEB_CACHE="$HOME/.cache/playwright-debs" sh tools/ci-playwright.sh chromium firefox webkit
-      - if: env.RUN == 'true' && steps.browsers.outputs.cache-hit != 'true'
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
-        with:
-          path: ~/.cache/ms-playwright
-          key: ${{ steps.browsers.outputs.cache-primary-key }}
-      - if: env.RUN == 'true' && steps.debs.outputs.cache-hit != 'true'
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
-        with:
-          path: ~/.cache/playwright-debs
-          key: ${{ steps.debs.outputs.cache-primary-key }}
-      - if: env.RUN == 'true'
-        id: owfeedsetup
-        uses: owfeed/owfeed/setup@v0.5.6
-      - if: env.RUN == 'true'
-        id: owfeed
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
-        with:
-          path: ~/.cache/owfeed
-          key: owfeed-${{ runner.os }}-${{ hashFiles('owfeed.lock') }}-${{ steps.owfeedsetup.outputs.version }}
-      - if: env.RUN == 'true'
-        timeout-minutes: 15
-        run: FOOTSTRAP_VERSION=9999.0.0 ./tools/stage.sh && CI_RETRY_ON=8 sh tools/ci-retry.sh 240 owfeed build
-      - if: env.RUN == 'true' && steps.owfeed.outputs.cache-hit != 'true'
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
-        with:
-          path: ~/.cache/owfeed
-          key: ${{ steps.owfeed.outputs.cache-primary-key }}
-      # Up to three builds on a seven-minute clock each (tools/ci-stand.sh).
-      - if: env.RUN == 'true'
-        name: Wait for the router
-        timeout-minutes: 25
-        run: |
-          while [ ! -f "$RUNNER_TEMP/owlab-up.rc" ]; do sleep 2; done
-          cat "$RUNNER_TEMP/owlab-up.log"
-          exit "$(cat "$RUNNER_TEMP/owlab-up.rc")"
-      # Only after a build: a router started from the saved image fetched nothing.
-      - if: env.RUN == 'true' && steps.owlabfetch.outputs.cache-hit != 'true' && hashFiles('.owlab/cache/**') != ''
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
-        with:
-          path: .owlab/cache
-          key: ${{ steps.owlabfetch.outputs.cache-primary-key }}
+          router: ${{ matrix.router }}
+          engines: chromium firefox webkit
+          build-package: 'true'
       - if: env.RUN == 'true'
         timeout-minutes: 5
         run: sh tools/ci-install.sh ${{ matrix.router }} ${{ matrix.new }}
@@ -489,75 +315,15 @@ jobs:
           [ "$run" = false ] || run=true
           echo "RUN=$run" | tee -a "$GITHUB_ENV"
       - if: env.RUN == 'true'
-        id: owlab
-        uses: owfeed/owlab/setup@v0.7.0
-      - if: env.RUN == 'true'
-        id: owlabfetch
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
-        with:
-          path: .owlab/cache
-          key: owlab-fetch-owrt2512-${{ hashFiles('owlab.yaml') }}-${{ steps.owlab.outputs.version }}
-      # e2e's saved router image, as there.
-      - if: env.RUN == 'true'
-        id: week
-        run: echo "week=$(date -u +%G-W%V)" >> "$GITHUB_OUTPUT"
-      - if: env.RUN == 'true'
         id: stand
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        uses: ./.github/actions/stand
         with:
-          path: ~/.cache/owlab-stand
-          key: owlab-stand-owrt2512-${{ runner.arch }}-${{ hashFiles('owlab.yaml') }}-${{ steps.owlab.outputs.version }}-${{ steps.week.outputs.week }}
-      - if: env.RUN == 'true'
-        name: Start the router in the background
-        run: |
-          (sh tools/ci-stand.sh owrt2512; echo $? > "$RUNNER_TEMP/owlab-up.tmp" && mv "$RUNNER_TEMP/owlab-up.tmp" "$RUNNER_TEMP/owlab-up.rc") \
-            > "$RUNNER_TEMP/owlab-up.log" 2>&1 < /dev/null &
-      - if: env.RUN == 'true'
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
-        with:
-          node-version: '22'
-          cache: ${{ !startsWith(github.ref, 'refs/tags/') && 'npm' || '' }}  # zizmor: ignore[cache-poisoning] off on tags
-      - if: env.RUN == 'true'
-        run: sh tools/ci-retry.sh 300 npm ci
-      - if: env.RUN == 'true'
-        id: pw
-        run: |
-          {
-            echo "version=$(node -p "require('playwright/package.json').version")"
-            echo "os=$ImageOS"
-          } >> "$GITHUB_OUTPUT"
-      - if: env.RUN == 'true'
-        id: browsers
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ steps.pw.outputs.os }}-${{ steps.pw.outputs.version }}-chromium-shell
-      - if: env.RUN == 'true'
-        run: sh tools/ci-playwright.sh
-      - if: env.RUN == 'true' && steps.browsers.outputs.cache-hit != 'true'
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
-        with:
-          path: ~/.cache/ms-playwright
-          key: ${{ steps.browsers.outputs.cache-primary-key }}
+          router: owrt2512
       - if: env.RUN == 'true'
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: owfeed-packages
           path: dist/
-      # Up to three builds on a seven-minute clock each (tools/ci-stand.sh).
-      - if: env.RUN == 'true'
-        name: Wait for the router
-        timeout-minutes: 25
-        run: |
-          while [ ! -f "$RUNNER_TEMP/owlab-up.rc" ]; do sleep 2; done
-          cat "$RUNNER_TEMP/owlab-up.log"
-          exit "$(cat "$RUNNER_TEMP/owlab-up.rc")"
-      # Only after a build: a router started from the saved image fetched nothing.
-      - if: env.RUN == 'true' && steps.owlabfetch.outputs.cache-hit != 'true' && hashFiles('.owlab/cache/**') != ''
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
-        with:
-          path: .owlab/cache
-          key: ${{ steps.owlabfetch.outputs.cache-primary-key }}
       - if: env.RUN == 'true'
         timeout-minutes: 5
         run: sh tools/ci-install.sh owrt2512 dist/noarch/luci-theme-footstrap-[0-9]*.apk --activate

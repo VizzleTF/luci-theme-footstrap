@@ -49,96 +49,16 @@ jobs:
       fail-fast: false
       matrix:
         mutant: [sync-scroll, late-frame, no-correction, no-floor, no-deferred-floor]
-    # The steps up to the install are build.yml's `anchor` on owrt2512, without its RUN gate.
+    # The steps up to the install are build.yml's `anchor` on owrt2512 (.github/actions/stand),
+    # without its RUN gate.
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with: { persist-credentials: false }
-      - id: owlab
-        uses: owfeed/owlab/setup@v0.7.0
-      # The extras and compliance files owlab fetches by URL (pinned releases).
-      - id: owlabfetch
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+      - uses: ./.github/actions/stand
         with:
-          path: .owlab/cache
-          key: owlab-fetch-owrt2512-${{ hashFiles('owlab.yaml') }}-${{ steps.owlab.outputs.version }}
-      # build.yml e2e's saved router image, which tools/ci-stand.sh starts as it is.
-      - id: week
-        run: echo "week=$(date -u +%G-W%V)" >> "$GITHUB_OUTPUT"
-      - id: stand
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
-        with:
-          path: ~/.cache/owlab-stand
-          key: owlab-stand-owrt2512-${{ runner.arch }}-${{ hashFiles('owlab.yaml') }}-${{ steps.owlab.outputs.version }}-${{ steps.week.outputs.week }}
-      - name: Start the router in the background
-        run: |
-          (sh tools/ci-stand.sh owrt2512; echo $? > "$RUNNER_TEMP/owlab-up.tmp" && mv "$RUNNER_TEMP/owlab-up.tmp" "$RUNNER_TEMP/owlab-up.rc") \
-            > "$RUNNER_TEMP/owlab-up.log" 2>&1 < /dev/null &
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
-        with:
-          node-version: '22'
-          cache: npm
-      - run: sh tools/ci-retry.sh 300 npm ci
-      - id: pw
-        run: |
-          {
-            echo "version=$(node -p "require('playwright/package.json').version")"
-            echo "image=$ImageOS-$ImageVersion"
-            echo "os=$ImageOS"
-          } >> "$GITHUB_OUTPUT"
-      - id: browsers
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ steps.pw.outputs.os }}-${{ steps.pw.outputs.version }}-chromium-shell-firefox-webkit
-      # WebKit's apt libraries; keyed by the runner image, whose own packages they were resolved against
-      - id: debs
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
-        with:
-          path: ~/.cache/playwright-debs
-          key: playwright-debs-${{ steps.pw.outputs.image }}-${{ steps.pw.outputs.version }}-webkit
-          restore-keys: playwright-debs-${{ steps.pw.outputs.os }}-
-      - env:
-          PW_DEB_EXACT: ${{ steps.debs.outputs.cache-hit }}
-        run: PW_DEB_CACHE="$HOME/.cache/playwright-debs" sh tools/ci-playwright.sh chromium firefox webkit
-      - if: steps.browsers.outputs.cache-hit != 'true'
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
-        with:
-          path: ~/.cache/ms-playwright
-          key: ${{ steps.browsers.outputs.cache-primary-key }}
-      - if: steps.debs.outputs.cache-hit != 'true'
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
-        with:
-          path: ~/.cache/playwright-debs
-          key: ${{ steps.debs.outputs.cache-primary-key }}
-      - id: owfeedsetup
-        uses: owfeed/owfeed/setup@v0.5.6
-      - id: owfeed
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
-        with:
-          path: ~/.cache/owfeed
-          key: owfeed-${{ runner.os }}-${{ hashFiles('owfeed.lock') }}-${{ steps.owfeedsetup.outputs.version }}
-      # 8: owfeed's "upstream outage, safe to run again" (the SDK fetch); any other exit is the
-      # build's answer.
-      - timeout-minutes: 15
-        run: FOOTSTRAP_VERSION=9999.0.0 ./tools/stage.sh && CI_RETRY_ON=8 sh tools/ci-retry.sh 240 owfeed build
-      - if: steps.owfeed.outputs.cache-hit != 'true'
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
-        with:
-          path: ~/.cache/owfeed
-          key: ${{ steps.owfeed.outputs.cache-primary-key }}
-      # Up to three builds on a seven-minute clock each (tools/ci-stand.sh).
-      - name: Wait for the router
-        timeout-minutes: 25
-        run: |
-          while [ ! -f "$RUNNER_TEMP/owlab-up.rc" ]; do sleep 2; done
-          cat "$RUNNER_TEMP/owlab-up.log"
-          exit "$(cat "$RUNNER_TEMP/owlab-up.rc")"
-      # Only after a build: a router started from the saved image fetched nothing.
-      - if: steps.owlabfetch.outputs.cache-hit != 'true' && hashFiles('.owlab/cache/**') != ''
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
-        with:
-          path: .owlab/cache
-          key: ${{ steps.owlabfetch.outputs.cache-primary-key }}
+          router: owrt2512
+          engines: chromium firefox webkit
+          build-package: 'true'
       # Kept outside dist/: anchor-mutants.mjs restages it (tools/stage.sh wipes dist/), and a fresh
       # router below needs the package again.
       - timeout-minutes: 5
