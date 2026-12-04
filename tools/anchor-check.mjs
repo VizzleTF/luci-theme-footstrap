@@ -226,7 +226,7 @@ const SAMPLE = async ([ secs, tol, still, y0 ]) => {
 		rows: view.textContent.includes('anchor-check-'),
 		/* ms from the last wheel event the page saw to the start, for the log */
 		lag: Math.round(t0 - (window.__acWheelAt || t0)),
-		trace: { t0: Math.round(t0), geo0, geo1: geo(), frames, ros, ev: (window.__acTrace || []).filter((x) => x[1] >= t0) } };
+		trace: { t0: Math.round(t0), wall0: Date.now() - Math.round(performance.now() - t0), geo0, geo1: geo(), frames, ros, ev: (window.__acTrace || []).filter((x) => x[1] >= t0) } };
 };
 
 /* debug: events and offsets around each change. No layout read in the listeners: one in a scroll

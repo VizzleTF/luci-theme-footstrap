@@ -10,16 +10,15 @@ permissions:
 
 jobs:
   trace:
-    name: trace ${{ matrix.mode }} rows${{ matrix.rows }} x${{ matrix.exclude-floor }}
+    name: trace ${{ matrix.mode }} rows${{ matrix.rows }} ${{ matrix.shard }}
     timeout-minutes: 60
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
         mode: [image]
-        rows: ['3', '4']
-        shard: [a]
-        exclude-floor: ['', '1']
+        rows: ['3', '5']
+        shard: [a, b]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -39,25 +38,27 @@ jobs:
           MODE: ${{ matrix.mode }}
           ROWS: ${{ matrix.rows }}
           ANCHOR_TRACE: '1'
-          ANCHOR_EXCLUDE_FLOOR: ${{ matrix.exclude-floor }}
         run: |
           mkdir -p "$RUNNER_TEMP/trace"
-          if [ "$MODE" = image ]; then PW_SERVER=$(sh tools/ci-playwright-server.sh webkit); export PW_SERVER; fi
+          img=mcr.microsoft.com/playwright:v$(node -p "require('playwright/package.json').version")-noble
+          docker pull -q "$img"
+          # the check itself in Playwright's image: its WebKit's stderr (WEBKIT_DEBUG) reaches this log
+          inimg() { docker run --rm --network host --ipc=host -v "$PWD:$PWD" -w "$PWD" -v /var/run/docker.sock:/var/run/docker.sock \
+            -v "$(command -v docker):/usr/local/bin/docker:ro" -v "$(command -v owlab):/usr/local/bin/owlab:ro" \
+            -e ANCHOR_TRACE -e DEBUG=pw:browser -e HOME=/tmp "$img" "$@"; }
           fails=0
           for i in 1 2; do
             rc=0
-            node tools/anchor-check.mjs --router owrt2410 --engines webkit --widths 390 --rows "$ROWS" > "$RUNNER_TEMP/trace/run$i.txt" 2>&1 || rc=$?
-            grep -vE '^  TRACE webkit@' "$RUNNER_TEMP/trace/run$i.txt"
+            inimg node tools/anchor-check.mjs --router owrt2410 --engines webkit --widths 390 --rows "$ROWS" > "$RUNNER_TEMP/trace/run$i.txt" 2>&1 || rc=$?
+            grep -vE '^  TRACE webkit@|Unknown logging channel|pw:browser' "$RUNNER_TEMP/trace/run$i.txt"
+            grep -E 'ScrollAnchoring|<launching>|=> wsEndpoint|<launched>' "$RUNNER_TEMP/trace/run$i.txt" | grep -v 'Unknown logging' | sed -E 's/ \[\/home.*//' || true
             grep -E '^  TRACE webkit@390 shrink (fs|bs)' "$RUNNER_TEMP/trace/run$i.txt" || true
             echo "run $i rc=$rc"
             [ "$rc" -eq 0 ] || fails=$((fails + 1))
           done
           echo "::notice title=trace $MODE rows$ROWS::$fails of 4 runs failed"
-          [ "$MODE" != image ] || docker logs pw-server > "$RUNNER_TEMP/trace/pw-server.txt" 2>&1 || true
-          grep -ciE 'anchor' "$RUNNER_TEMP/trace/pw-server.txt" || true
-          grep -iE 'ScrollAnchoring' "$RUNNER_TEMP/trace/pw-server.txt" | tail -200 || true
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: trace-${{ matrix.mode }}-rows${{ matrix.rows }}-x${{ matrix.exclude-floor }}
+          name: trace-${{ matrix.mode }}-rows${{ matrix.rows }}-${{ matrix.shard }}
           path: ${{ runner.temp }}/trace
