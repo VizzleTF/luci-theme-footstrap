@@ -45,7 +45,9 @@ jobs:
           # the check itself in Playwright's image: its WebKit's stderr (WEBKIT_DEBUG) reaches this log
           inimg() { docker run --rm --network host --ipc=host -v "$PWD:$PWD" -w "$PWD" -v /var/run/docker.sock:/var/run/docker.sock \
             -v "$(command -v docker):/usr/local/bin/docker:ro" -v "$(command -v owlab):/usr/local/bin/owlab:ro" \
-            -e ANCHOR_TRACE -e DEBUG=pw:browser -e HOME=/tmp "$img" "$@"; }
+            -v /usr/libexec/docker/cli-plugins:/usr/libexec/docker/cli-plugins:ro -v "$HOME:$HOME" \
+            -e ANCHOR_TRACE -e DEBUG=pw:browser -e HOME="$HOME" "$img" "$@"; }
+          inimg owlab status -json | head -c 600; echo
           fails=0
           for i in 1 2; do
             rc=0
