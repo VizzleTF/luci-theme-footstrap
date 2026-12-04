@@ -313,19 +313,13 @@ export function describePendingRequests(requests, limit = 10) {
 }
 
 /* A "which page load is this from" counter for a `page` reused across capture.mjs's run: `bump()`
- * starts a generation before each navigation, `tag(id)` records the generation a Request was SEEN
- * in, `isCurrent(id)` says whether it still matches. A response from an older generation arrived
- * after its page was navigated away from, so CDP has discarded its body ("No resource with given
- * identifier found"); the dashboard `login()` lands on does this (measured; the note left
- * docs/development.md in 13c2642). A plain `Map`, not `WeakMap`, so a string id works too. */
+ * starts a generation before each navigation, `current()` reads it. capture.mjs notes the
+ * generation an ubus call was made in and drops its reply if the page was torn down meanwhile. */
 export function createGenerationGate() {
 	let generation = 0;
-	const tagged = new Map();
 	return {
 		bump() { generation += 1; return generation; },
 		current() { return generation; },
-		tag(id) { tagged.set(id, generation); },
-		isCurrent(id) { return tagged.get(id) === generation; },
 	};
 }
 
