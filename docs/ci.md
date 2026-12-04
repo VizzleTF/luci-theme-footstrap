@@ -482,6 +482,17 @@ red too.
 
 ## What `e2e` and `anchor` share
 
+`e2e`, `anchor`, `playground` and `anchor-mutants` bring their router up through one local
+composite action, `.github/actions/stand`: owlab and its fetch cache, this week's saved router image,
+the router started in the background, Node and `npm ci`, the Playwright engines the job names
+(`engines`), the 9999.0.0 build when the job asks for it (`build-package`), and the wait for the
+router. A change to how a stand comes up is made there once. Composite steps take no
+`timeout-minutes`, so the 25-minute wait for the router runs under `timeout`. `e2e` saves the router
+image after its verdict from the action's `stand-key` output.
+
+Each job still builds 9999.0.0 itself rather than downloading one from `build`. Why: a job that
+waited for `build` would start its router a minute later, and the router is the long pole.
+
 ### The router comes up in the background
 
 Each job builds its router in the background. `tools/ci-stand.sh` starts as soon as owlab is
