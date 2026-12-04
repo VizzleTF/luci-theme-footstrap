@@ -422,7 +422,9 @@ async function measure() {
 			for (const group of theme === 'footstrap' ? engines.map((e) => [ e ]) : [ engines ]) {
 				const browsers = {};
 				try {
-					for (const e of group) browsers[e] = await playwright[e].launch();
+					/* CI serves every engine from Playwright's image (tools/ci-playwright-server.sh) */
+					for (const e of group) browsers[e] = await (process.env.PW_SERVER
+						? playwright[e].connect(process.env.PW_SERVER) : playwright[e].launch());
 					await phase(`${theme} ${group.join('+')}`, browsers,
 						cells.filter((c) => group.includes(c.engine) && (c.cell === 'bs') === (theme === 'bootstrap')));
 				} finally { await Promise.all(Object.values(browsers).map((b) => b.close().catch(() => {}))); }

@@ -21,6 +21,7 @@ on:
       - tools/lib/root.mjs
       - tools/stage.sh
       - tools/ci-stand.sh
+      - tools/ci-playwright-server.sh
       - tools/ci-install.sh
       - tools/ci-retry.sh
       - tools/ci-playwright.sh
@@ -54,10 +55,12 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with: { persist-credentials: false }
-      - uses: ./.github/actions/stand
+      - id: stand
+        uses: ./.github/actions/stand
         with:
           router: owrt2512
-          engines: chromium firefox webkit
+          engines: ''
+          served-engines: chromium firefox webkit
           build-package: 'true'
       # Kept outside dist/: anchor-mutants.mjs restages it (tools/stage.sh wipes dist/), and a fresh
       # router below needs the package again.
@@ -71,6 +74,8 @@ jobs:
       - name: Measure the mutant
         timeout-minutes: 35
         shell: bash
+        env:
+          PW_SERVER: ${{ steps.stand.outputs.pw-server }}
         run: |
           for try in 1 2; do
             rc=0
