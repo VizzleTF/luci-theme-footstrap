@@ -89,7 +89,7 @@ jobs:
           [ "${GITHUB_REF_TYPE}" != tag ] || ver="${GITHUB_REF_NAME#v}"
           sh tools/release-notes.sh "$ver" > /dev/null
       # The `uses:` ref is the pin Dependabot moves; an unset version installs that ref.
-      - uses: owfeed/owfeed/setup@v0.5.6
+      - uses: owfeed/owfeed/setup@v0.5.9
         id: owfeedsetup
       # The SDK owfeed fetches on its first build (~60 s on a bare runner, 2 s with it here); the lock
       # names the release points, so a new point is a new key. So is a new owfeed: it checks the
@@ -161,7 +161,7 @@ jobs:
           echo "RUN=$run" | tee -a "$GITHUB_ENV"
       - if: env.RUN == 'true'
         id: owlab
-        uses: owfeed/owlab/setup@v0.7.0
+        uses: owfeed/owlab/setup@v0.8.0
       # The extras and compliance files owlab fetches by URL (pinned releases): a GitHub hiccup on
       # any of them failed the build of the router. owlab fetches only the router it builds, so the
       # key names the router.
@@ -218,7 +218,7 @@ jobs:
           key: ${{ steps.browsers.outputs.cache-primary-key }}
       - if: env.RUN == 'true'
         id: owfeedsetup
-        uses: owfeed/owfeed/setup@v0.5.6
+        uses: owfeed/owfeed/setup@v0.5.9
       - if: env.RUN == 'true'
         id: owfeed
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
@@ -321,7 +321,7 @@ jobs:
           echo "RUN=$run" | tee -a "$GITHUB_ENV"
       - if: env.RUN == 'true'
         id: owlab
-        uses: owfeed/owlab/setup@v0.7.0
+        uses: owfeed/owlab/setup@v0.8.0
       - if: env.RUN == 'true'
         id: owlabfetch
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
@@ -389,7 +389,7 @@ jobs:
           key: ${{ steps.debs.outputs.cache-primary-key }}
       - if: env.RUN == 'true'
         id: owfeedsetup
-        uses: owfeed/owfeed/setup@v0.5.6
+        uses: owfeed/owfeed/setup@v0.5.9
       - if: env.RUN == 'true'
         id: owfeed
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
@@ -490,7 +490,7 @@ jobs:
           echo "RUN=$run" | tee -a "$GITHUB_ENV"
       - if: env.RUN == 'true'
         id: owlab
-        uses: owfeed/owlab/setup@v0.7.0
+        uses: owfeed/owlab/setup@v0.8.0
       - if: env.RUN == 'true'
         id: owlabfetch
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
@@ -614,7 +614,7 @@ jobs:
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
     permissions:
       contents: write
-    uses: owfeed/owfeed/.github/workflows/package.yml@be4da6ddbb2f78353f7e5ba291533ae5463de22c # v0.5.6
+    uses: owfeed/owfeed/.github/workflows/package.yml@12e90d8ce1f6ff82b844bfbaf90f6c95c7380693 # v0.5.9
     secrets:
       sign-key: ${{ secrets.OWFEED_AUTHOR_KEY }}
       usign-key: ${{ secrets.FOOTSTRAP_USIGN_KEY }}
