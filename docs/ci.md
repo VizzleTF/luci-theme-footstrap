@@ -24,12 +24,15 @@ Related pages:
 4. Every job and every step that can hang has a timeout. Downloads retry on a stall.
 5. `rerun-infra` re-runs a failed run once, only when every failure carries a known outage title.
 6. Three server rulesets guard `main` and the release tags.
+7. `lint.yml` runs actionlint, zizmor and shellcheck on every pull request and push to `main`.
 
 ## Contents
 
 - [The job graph: everything gates `release`](#the-job-graph-everything-gates-release)
 - [Only `release` can write, and only on a tag](#only-release-can-write-and-only-on-a-tag)
 - [Dependencies arrive a week late and run no install script](#dependencies-arrive-a-week-late-and-run-no-install-script)
+- [Actions are pinned by commit SHA](#actions-are-pinned-by-commit-sha)
+- [`lint`: the workflows and scripts themselves](#lint-the-workflows-and-scripts-themselves)
 - [Every job and every hanging step has a timeout](#every-job-and-every-hanging-step-has-a-timeout)
 - [Downloads retry on a stall, not on an answer](#downloads-retry-on-a-stall-not-on-an-answer)
 - [Playwright browsers: CDN first, apt only for an engine that fails](#playwright-browsers-cdn-first-apt-only-for-an-engine-that-fails)
@@ -67,7 +70,7 @@ the three run side by side. `release` waits for `build`, `e2e`, `anchor` and `pl
 | `build` | the ACL check and the newest release notes, then both package formats, via owfeed |
 | `e2e` | `tools/e2e.mjs --no-anchor`, one leg per package manager: the package's whole life on a real router (below) |
 | `anchor` | `tools/anchor-check.mjs`, one leg per package manager, beside `e2e` on a router of its own (below) |
-| `playground` | records a real router's pages into a static, replayable site (main pushes that reach the package, tags and dispatches) |
+| `playground` | records a real router's pages into a static, replayable site (pull requests and main pushes that reach the package, tags and dispatches) |
 | `release` | signs, generates the notes, attaches the assets and `playground.tar.gz` while the release is a draft |
 | `pages` | refreshes the GitHub Pages portal and the release mirror, from the latest release |
 | `pages-manual` | the same refresh, off a manual dispatch, from this run's own playground (see `pages`, below) |
@@ -102,6 +105,28 @@ then measure on one image. The pin moves in a change of its own.
 `pages.yml` gives `pages: write` and `id-token: write` to `deploy` alone. Its `build` job runs the
 tree's own scripts, so it holds `contents: read` only. That job runs no `npm ci`: the portal build
 imports Node's built-ins alone.
+
+## Actions are pinned by commit SHA
+
+Every `actions/*` step and the call to owfeed's release workflow name a commit SHA, with the tag
+in a comment (`@<sha> # v7`). Dependabot moves the SHA and the comment together. Why: a tag can
+be moved or re-pushed, a SHA cannot, and the release workflow is handed both signing keys.
+
+owfeed's two setup actions (`owfeed/owfeed/setup`, `owfeed/owlab/setup`) stay on a release tag.
+Why: each installs the release its own `uses:` tag names (a SHA ref falls back to the latest
+release) and verifies that binary's build attestation itself. `.github/zizmor.yml` records this
+exception.
+
+## `lint`: the workflows and scripts themselves
+
+`.github/workflows/lint.yml` runs on every pull request and every push to `main`:
+
+- actionlint, which also runs shellcheck on every `run:` block;
+- zizmor at `--min-severity medium`, with the policy in `.github/zizmor.yml`. A finding that is
+  accepted carries a `# zizmor: ignore[...]` comment that says why;
+- shellcheck at `-S warning` on every tracked `.sh` file.
+
+Each tool is fetched at a pinned version; actionlint's archive is checked against its SHA-256.
 
 ## Every job and every hanging step has a timeout
 
@@ -626,12 +651,13 @@ does a run that recorded again on a fresh router.
 
 ### When it runs
 
-- On every push to `main` that reaches the package. There it takes `e2e`'s gate: a change to
-  documentation alone skips its steps.
+- On every pull request and every push to `main` that reaches the package. There it takes `e2e`'s
+  gate: a change to documentation alone skips its steps.
 - On a tag, always recording.
 - On `workflow_dispatch`, always recording. This is the source `pages-manual` publishes from.
 
-`main` runs it so that a tag is never the first run of `tools/playground/*`. No other job makes its
+Pull requests run it so that a change to `tools/playground/*` or to the theme meets it before
+`main`, and `main` so that a tag is never the first run of it. No other job makes its
 SPA-navigation check.
 
 It is not a required check. `release` waits for it on a tag.

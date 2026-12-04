@@ -59,10 +59,10 @@ jobs:
     outputs:
       artifact: github-pages-${{ github.run_attempt }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with: { persist-credentials: false }
       # 22, matching build.yml. No `npm ci`: the portal build imports Node's built-ins alone.
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with: { node-version: '22' }
       - name: Build the portal
         run: |
@@ -190,7 +190,7 @@ jobs:
       # takes the runner's own token and no `actions: read`.
       - name: Fetch this run's own playground
         if: inputs.playground-source == 'artifact'
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: playground
           path: ${{ runner.temp }}/pg-artifact
@@ -205,7 +205,7 @@ jobs:
       - run: |
           printf '%s' '<!doctype html><meta http-equiv="refresh" content="0; url=playground/"><a href="playground/">Continue</a>' \
             > _site/playground.html
-      - uses: actions/upload-pages-artifact@v5
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
         with:
           path: _site
           name: github-pages-${{ github.run_attempt }}
@@ -226,5 +226,5 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - id: deploy
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
         with: { artifact_name: '${{ needs.build.outputs.artifact }}' }

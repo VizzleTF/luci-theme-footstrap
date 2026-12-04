@@ -126,7 +126,7 @@ The code of the release is on `main` before the release commit is cut. Read its 
 
 ### When `playground` runs
 
-`playground` runs on every push to `main` that reaches the package, on the tag and on a dispatch:
+`playground` runs on every pull request and push to `main` that reaches the package, on the tag and on a dispatch:
 
 ```sh
 gh workflow run build.yml --ref main
