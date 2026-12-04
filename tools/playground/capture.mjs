@@ -192,7 +192,16 @@ async function main() {
 		staticSeen.add(rel);
 		let body;
 		try { body = await response.body(); }
-		catch (e) { throw new Error(`could not read body of "${rel}": ${e.message}`); }
+		catch (e) {
+			/* CDP can discard a body before the read lands ("No resource with given identifier
+			 * found", seen on a dashboard lib under Status -> Overview). A /luci-static/ file is
+			 * plain uhttpd static, the same bytes with or without the session, so fetch it again
+			 * rather than fail the recording on a browser race. */
+			const again = await fetch(response.url(), { signal: AbortSignal.timeout(15000) }).catch(() => null);
+			if (!again || again.status !== response.status())
+				throw new Error(`could not read body of "${rel}": ${e.message}`);
+			body = Buffer.from(await again.arrayBuffer());
+		}
 		writeFile(join(OUT, 'static', rel), body);
 	}
 

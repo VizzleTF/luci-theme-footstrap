@@ -41,6 +41,11 @@ echo "ci-playwright:$missing will not launch on this image — installing their 
 # WebKit's libraries are 117 MB of .deb, fetched again by every run. $PW_DEB_CACHE (restored by
 # actions/cache) seeds apt's archive dir, so apt downloads only what changed since it was saved.
 DEBS="${PW_DEB_CACHE:-}"
+# Ubuntu phases some updates per machine-id, so two runners on one image can resolve different
+# versions: a set saved where libicu-dev 74.2-1ubuntu3.2 was phased in left the next runner with
+# 3.2 half-installed from the cache and apt offering only icu-devtools 3.1 to finish it. Taking
+# phased updates everywhere makes every runner resolve what the saved set holds.
+echo 'APT::Get::Always-Include-Phased-Updates "true";' | sudo -n tee /etc/apt/apt.conf.d/99ci-phased >/dev/null
 # An exact cache hit is the set apt resolved on this very runner image: dpkg installs it with no apt
 # and no mirror. An older image's set (a restore-keys hit) would downgrade the image's own libraries,
 # so that one only seeds apt below.
