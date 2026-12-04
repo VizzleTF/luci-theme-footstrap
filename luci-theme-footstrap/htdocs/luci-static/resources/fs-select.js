@@ -326,6 +326,9 @@ const OPEN_LIST = '.cbi-dropdown[open]';
 
 function fitTables() {
 	let cw;
+	/* Every table's marks are written before any table is measured (fs-fit rule 4): one table at a
+	 * time cost a forced layout per table per tick. */
+	const todo = [];
 	document.querySelectorAll(stackables()).forEach((t) => {
 		markTokenCells(t);
 		if (fit.scrolling() && t.classList.contains('fs-fitted')) {
@@ -345,16 +348,20 @@ function fitTables() {
 			return;
 		}
 
+		/* a style read, not a layout one */
 		if (fit.inScroller(t)) {
 			t.classList.add('fs-fitted');
 			t.classList.remove('fs-stacked', 'fs-drop-xs');
 			return;
 		}
 
+		if (known) applyDecision(t, known);
+		todo.push({ t, home, slots, key, known });
+	});
+
+	todo.forEach(({ t, home, slots, key, known }) => {
 		/* the column count, read from the tree: asking forces no layout */
 		const shape = shapeOf(t);
-
-		if (known) applyDecision(t, known);
 
 		/* an open list is out of flow yet widens `scrollWidth` (75-245px past the room on Wireless'
 		 * Disconnect): the table carded under the pointer. It holds its answer until the list closes. */
@@ -450,17 +457,23 @@ function unreach(t) {
 
 function fitScrollables() {
 	if (fit.scrolling()) { fit.deferMeasurement(); return; }
+	/* every table uncollapsed, then every one measured, then every one decided (fs-fit rule 4) */
+	const todo = [];
 	document.querySelectorAll(scrollables()).forEach((t) => {
 		if (t.querySelector(OPEN_LIST)) return;	/* see fitTables() */
-		const was = t.classList.contains('fs-xscroll');
-		const wasStack = t.classList.contains('fs-rowstack');
+		todo.push({ t, was: t.classList.contains('fs-xscroll'), wasStack: t.classList.contains('fs-rowstack') });
 		t.classList.remove('fs-xscroll', 'fs-rowstack');
-		if (!(fit.roomFor(t) > 0)) {
+	});
+	for (const x of todo) {
+		x.room = fit.roomFor(x.t);
+		x.over = x.room > 0 && fit.overflows(x.t);
+	}
+	todo.forEach(({ t, was, wasStack, room, over }) => {
+		if (!(room > 0)) {
 			if (was) t.classList.add('fs-xscroll');
 			if (wasStack) t.classList.add('fs-rowstack');
 			return;
 		}
-		const over = fit.overflows(t);
 		/* a table of controls stacks; a table of values scrolls and keeps its shape */
 		if (over && t.querySelector(HOLDS_CONTROLS)) {
 			t.classList.add('fs-rowstack');
