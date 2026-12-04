@@ -6,7 +6,13 @@
  * content needs (media = viewport, container = container). Three rules, each a bug that was hit:
  * rule 1, measure uncollapsed, since a collapsed thing always fits; rule 2, re-fit synchronously on
  * a mutation, since deferring a poll tick to rAF paints one frame of a stacked table at full width
- * (19-109px of overflow); rule 3, coalesce on resize, since every fit forces a layout. */
+ * (19-109px of overflow); rule 3, coalesce on resize, since every fit forces a layout; rule 4, few
+ * forced layouts per tick: write everything, then read. WebKit runs its scroll-anchoring
+ * adjustment after every layout, forced ones included, and a half-pixel anchor offset rounds to
+ * +-1px each time. Ten such adjustments in 350ms trip its DisablementHeuristic, which turns
+ * anchoring off for 3s. That tick's real change then went uncompensated: 22 layouts a tick moved
+ * the reader 553px and back 5s later at 390px. A fitter is handed the tick's mutation records, so
+ * it can skip what the tick did not touch. */
 
 /* Exported, not armed at module eval: only fs-select.js clears the rule this raises, and arming
  * without it left every data table invisible. */
@@ -18,9 +24,9 @@ function armGate() {
 const _fitters = [];
 let _ro = null, _mo = null;
 
-function runAll(list, what) {
+function runAll(list, what, records) {
 	for (const fit of list) {
-		try { fit(); }
+		try { fit(records); }
 		catch (e) { console.error('fs-fit: a ' + what + ' threw', e); }
 	}
 }
@@ -32,7 +38,9 @@ function fittersEnabled() {
 }
 function run(records) {
 	if (!fittersEnabled()) return;
-	runAll(_fitters, 'fitter');
+	_runRecords = records;
+	runAll(_fitters, 'fitter', records);
+	_runRecords = undefined;
 	holdFloor(records);
 	if (!_anchorPending) rememberRest();
 }
@@ -103,7 +111,14 @@ function holdFloor(records) {
  * one pixel of rounding per frame, the floor — at 250ms and above. */
 const SCROLL_IDLE = 400;
 let _deferred = false;
-function deferMeasurement() { _deferred = true; }
+/* The ticks a deferred run catches up on, handed to the fitters as one batch (rule 4); null when a
+ * run with no records was put off, which owes a full one. */
+let _deferredRecords = [], _runRecords;
+function deferMeasurement() {
+	_deferred = true;
+	if (_deferredRecords && _runRecords && _runRecords.length) _deferredRecords.push(..._runRecords);
+	else _deferredRecords = null;
+}
 let _movingUntil = 0;
 let _lastOffset = null;
 let _sampling = false;
@@ -179,7 +194,9 @@ function sampleMotion() {
 	rememberRest();
 	if (_deferred) {
 		_deferred = false;
-		run();
+		const records = _deferredRecords;
+		_deferredRecords = [];
+		run(records || undefined);
 	}
 }
 
