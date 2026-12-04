@@ -38,7 +38,9 @@ function fittersEnabled() {
 }
 function run(records) {
 	if (!fittersEnabled()) return;
+	_runRecords = records;
 	runAll(_fitters, 'fitter', records);
+	_runRecords = undefined;
 	holdFloor(records);
 	if (!_anchorPending) rememberRest();
 }
@@ -109,7 +111,14 @@ function holdFloor(records) {
  * one pixel of rounding per frame, the floor — at 250ms and above. */
 const SCROLL_IDLE = 400;
 let _deferred = false;
-function deferMeasurement() { _deferred = true; }
+/* The ticks a deferred run catches up on, handed to the fitters as one batch (rule 4); null when a
+ * run with no records was put off, which owes a full one. */
+let _deferredRecords = [], _runRecords;
+function deferMeasurement() {
+	_deferred = true;
+	if (_deferredRecords && _runRecords && _runRecords.length) _deferredRecords.push(..._runRecords);
+	else _deferredRecords = null;
+}
 let _movingUntil = 0;
 let _lastOffset = null;
 let _sampling = false;
@@ -185,7 +194,9 @@ function sampleMotion() {
 	rememberRest();
 	if (_deferred) {
 		_deferred = false;
-		run();
+		const records = _deferredRecords;
+		_deferredRecords = [];
+		run(records || undefined);
 	}
 }
 

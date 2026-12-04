@@ -196,20 +196,26 @@ function fitShell() {
 }
 
 function fitChrome(records) {
-	if (fit.scrolling()) {
-		fit.deferMeasurement();
-		return;
-	}
-
 	/* A tick inside a page changes nothing the bar is measured from. The bar's own changes come
 	 * through wireIndicatorCounts(), the width through fs-fit's #view resize, both with no records,
 	 * and a page swap rewrites #view itself. Measuring the bar anyway cost about ten forced layouts a
-	 * tick (fs-fit rule 4), so a tick refits only the tab strips it touched. */
+	 * tick (fs-fit rule 4), so a tick refits only the tab strips it touched. A record's target may be
+	 * gone by a deferred run: the observer watches #view and #modal_overlay alone, so only the
+	 * overlay's and #view's own records are not a page's. */
 	const view = document.getElementById('view');
-	if (records && records.length && view && records.every((r) => r.target !== view && view.contains(r.target))) {
+	const modal = document.getElementById('modal_overlay');
+	if (records && records.length && view
+			&& records.every((r) => r.target !== view && !(modal && modal.contains(r.target)))) {
 		const touched = [ ...view.querySelectorAll('.tabs, .cbi-tabmenu') ]
 			.filter((ul) => records.some((r) => ul.contains(r.target) || r.target.contains(ul)));
-		if (touched.length) fitTabStrips(touched);
+		if (!touched.length) return;
+		if (fit.scrolling()) fit.deferMeasurement();
+		else fitTabStrips(touched);
+		return;
+	}
+
+	if (fit.scrolling()) {
+		fit.deferMeasurement();
 		return;
 	}
 
