@@ -190,19 +190,14 @@ async function main() {
 		const rel = url.pathname.slice('/luci-static/'.length);
 		if (staticSeen.has(rel)) return;
 		staticSeen.add(rel);
-		let body;
-		try { body = await response.body(); }
-		catch (e) {
-			/* CDP can discard a body before the read lands ("No resource with given identifier
-			 * found", seen on a dashboard lib under Status -> Overview). A /luci-static/ file is
-			 * plain uhttpd static, the same bytes with or without the session, so fetch it again
-			 * rather than fail the recording on a browser race. */
-			const again = await fetch(response.url(), { signal: AbortSignal.timeout(15000) }).catch(() => null);
-			if (!again || again.status !== response.status())
-				throw new Error(`could not read body of "${rel}": ${e.message}`);
-			body = Buffer.from(await again.arrayBuffer());
-		}
-		writeFile(join(OUT, 'static', rel), body);
+		/* the bytes come from uhttpd, not from the browser: CDP discards a body its page navigated
+		 * away from ("No resource with given identifier found"), and login()'s landing dashboard is
+		 * still loading libs when teardown() leaves it. A /luci-static/ file is plain uhttpd static,
+		 * the same bytes with or without the session. */
+		const res = await fetch(response.url(), { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
+		if (res.status !== response.status())
+			throw new Error(`"${rel}": uhttpd answered ${res.status}, the page got ${response.status()}`);
+		writeFile(join(OUT, 'static', rel), Buffer.from(await res.arrayBuffer()));
 	}
 
 	/* Unauthenticated on purpose, in its OWN context so no cookie from the logged-in session below
