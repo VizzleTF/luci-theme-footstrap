@@ -186,12 +186,14 @@ const SAMPLE = async ([ secs, tol, still, y0 ]) => {
 	};
 	const t0 = performance.now(), top0 = sc.scrollTop, h0 = sc.scrollHeight;
 	let last = null, max = 0, off = 0, painted = 0;
+	const frames = [], ros = [];
 	/* What the reader is shown: a ResizeObserver callback runs after every animation frame callback
 	 * of its frame, the theme's correction included, and before the paint. The view resizes in the
 	 * frame the growth lands in. */
 	const ro = new ResizeObserver(() => {
 		const ds = shift();
 		if (ds.length && Math.abs(ds[Math.floor(ds.length / 2)]) > tol) painted++;
+		ros.push([ Math.round(performance.now()), Math.round(sc.scrollTop), ds.length ? Math.round(ds[Math.floor(ds.length / 2)]) : null ]);
 	});
 	ro.observe(view);
 	await new Promise((done) => {
@@ -202,6 +204,8 @@ const SAMPLE = async ([ secs, tol, still, y0 ]) => {
 				if (Math.abs(last.d) > Math.abs(max)) max = last.d;
 				if (Math.abs(last.d) > tol) off++;
 			}
+			const fr = [ Math.round(performance.now()), Math.round(sc.scrollTop), sc.scrollHeight, last ? Math.round(last.d) : null ];
+			if (!frames.length || fr.slice(1).join() !== frames[frames.length - 1].slice(1).join()) frames.push(fr);
 			if (performance.now() - t0 < secs * 1000) requestAnimationFrame(step); else done();
 		};
 		requestAnimationFrame(step);
@@ -215,7 +219,22 @@ const SAMPLE = async ([ secs, tol, still, y0 ]) => {
 		above: last ? Math.round(scrolled + last.d) : 0, end: last ? r1(last.d) : null, max: r1(max), off, painted,
 		rows: view.textContent.includes('anchor-check-'),
 		/* ms from the last wheel event the page saw to the start, for the log */
-		lag: Math.round(t0 - (window.__acWheelAt || t0)) };
+		lag: Math.round(t0 - (window.__acWheelAt || t0)),
+		trace: { t0: Math.round(t0), frames, ros, ev: (window.__acTrace || []).filter((x) => x[1] >= t0) } };
+};
+
+/* debug: events and offsets around each change. No layout read in the listeners: one in a scroll
+* event is the WebKit anchoring bug this hunts */
+const TRACE = !!process.env.ANCHOR_TRACE;
+const TRACE_INIT = () => {
+	const T = (window.__acTrace = []);
+	addEventListener('scroll', (e) => { T.push([ 'scroll', Math.round(performance.now()), e.target === document ? 'doc' : (e.target.id || e.target.tagName) ]); }, { capture: true, passive: true });
+	const mo = () => new MutationObserver((rs) => {
+		let a = 0, r = 0;
+		for (const m of rs) { a += m.addedNodes.length; r += m.removedNodes.length; }
+		T.push([ 'mo', Math.round(performance.now()), a, r ]);
+	}).observe(document.documentElement, { childList: true, subtree: true });
+	if (document.documentElement) mo(); else document.addEventListener('DOMContentLoaded', mo);
 };
 
 /* An engine without scroll anchoring, as the theme sees one: the platform says so, and nothing anchors. */
@@ -246,6 +265,7 @@ async function open(browser, width, cell, cookies) {
 	/* when the page last saw the wheel: SAMPLE's `lag`, never its clock */
 	await ctx.addInitScript(() => addEventListener('wheel', () => { window.__acWheelAt = performance.now(); }, { capture: true, passive: true }));
 	const page = await ctx.newPage();
+	if (TRACE) await page.addInitScript(TRACE_INIT);
 	if (cell.startsWith('nn')) await page.addInitScript(NO_NATIVE);
 	/* a load that timed out on a stand that answers measured nothing, and is measured again; WebKit and
 	 * Firefox run only here, so theme code that holds their load must not read as the stand */
@@ -422,7 +442,11 @@ async function measure() {
 			for (const group of theme === 'footstrap' ? engines.map((e) => [ e ]) : [ engines ]) {
 				const browsers = {};
 				try {
-					for (const e of group) browsers[e] = await playwright[e].launch();
+					for (const e of group) {
+						browsers[e] = await (process.env.PW_SERVER
+							? playwright[e].connect(process.env.PW_SERVER) : playwright[e].launch({ env: { ...process.env, WEBKIT_DEBUG: 'ScrollAnchoring' } }));
+						if (TRACE) console.log(`  TRACE ${e} ${browsers[e].version()} via ${process.env.PW_SERVER ? 'server' : 'launch'}`);
+					}
 					await phase(`${theme} ${group.join('+')}`, browsers,
 						cells.filter((c) => group.includes(c.engine) && (c.cell === 'bs') === (theme === 'bootstrap')));
 				} finally { await Promise.all(Object.values(browsers).map((b) => b.close().catch(() => {}))); }
@@ -450,6 +474,7 @@ function judgeAll() {
 			: `${x.end}/${x.max}/${x.off}f/${x.painted}p of ${x.above}px t${x.tracked} g${x.grew}${x.lag != null ? ` lag${x.lag}` : ''}`);
 		console.log(`${k}: reader moved (end/max/frames off/painted off of the change) footstrap ${show(c.fs)}, bootstrap ${show(c.bs)}; `
 			+ `no native: footstrap ${show(c.nn)}, correction off ${show(c.nnOff)}`);
+		if (TRACE) for (const n of [ 'fs', 'bs' ]) if (c[n] && c[n].trace) console.log(`  TRACE ${k} ${n} off${c[n].off} ${JSON.stringify(c[n].trace)}`);
 		/* bootstrap floors nothing, so nothing is left to change once its reader lets go: no reference there */
 		const ref = kind !== 'scroll';
 		if (![ 'fs', 'nn', 'nnOff', ...(ref ? [ 'bs' ] : []) ].map((n) => valid(c[n], kind, `${k} ${n}`)).every(Boolean)) continue;

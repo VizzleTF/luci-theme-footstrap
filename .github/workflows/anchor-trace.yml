@@ -1,0 +1,58 @@
+# Temporary probe: where does WebKit's shrink shift in anchor-check come from. Not for main.
+name: anchor-trace
+
+on:
+  push:
+    branches: ['claude/anchor-trace-*']
+
+permissions:
+  contents: read
+
+jobs:
+  trace:
+    name: trace ${{ matrix.mode }} rows${{ matrix.rows }} ${{ matrix.shard }}
+    timeout-minutes: 60
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [image, host]
+        rows: ['3', '4', '5']
+        shard: [a, b]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - id: stand
+        uses: ./.github/actions/stand
+        with:
+          router: owrt2410
+          engines: ${{ matrix.mode == 'host' && 'chromium webkit' || 'chromium' }}
+          build-package: 'true'
+      - timeout-minutes: 5
+        run: sh tools/ci-install.sh owrt2410 dist/all/luci-theme-footstrap_[0-9]*_all.ipk
+      - name: Measure webkit@390 four times
+        timeout-minutes: 45
+        shell: bash
+        env:
+          MODE: ${{ matrix.mode }}
+          ROWS: ${{ matrix.rows }}
+          ANCHOR_TRACE: '1'
+        run: |
+          mkdir -p "$RUNNER_TEMP/trace"
+          if [ "$MODE" = image ]; then PW_SERVER=$(sh tools/ci-playwright-server.sh webkit); export PW_SERVER; fi
+          fails=0
+          for i in 1 2 3 4; do
+            rc=0
+            node tools/anchor-check.mjs --router owrt2410 --engines webkit --widths 390 --rows "$ROWS" > "$RUNNER_TEMP/trace/run$i.txt" 2>&1 || rc=$?
+            grep -vE '^  TRACE webkit@' "$RUNNER_TEMP/trace/run$i.txt"
+            echo "run $i rc=$rc"
+            [ "$rc" -eq 0 ] || fails=$((fails + 1))
+          done
+          echo "::notice title=trace $MODE rows$ROWS::$fails of 4 runs failed"
+          [ "$MODE" != image ] || docker logs pw-server > "$RUNNER_TEMP/trace/pw-server.txt" 2>&1 || true
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: trace-${{ matrix.mode }}-rows${{ matrix.rows }}-${{ matrix.shard }}
+          path: ${{ runner.temp }}/trace
