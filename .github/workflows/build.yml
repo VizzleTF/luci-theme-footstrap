@@ -242,7 +242,8 @@ jobs:
         uses: ./.github/actions/stand
         with:
           router: ${{ matrix.router }}
-          engines: chromium firefox webkit
+          engines: ''
+          served-engines: chromium firefox webkit
           build-package: 'true'
       - if: env.RUN == 'true'
         timeout-minutes: 5
@@ -254,6 +255,8 @@ jobs:
         name: Measure scroll anchoring
         timeout-minutes: 35
         shell: bash
+        env:
+          PW_SERVER: ${{ steps.stand.outputs.pw-server }}
         run: |
           mkdir -p "$RUNNER_TEMP/anchor"
           for try in 1 2; do

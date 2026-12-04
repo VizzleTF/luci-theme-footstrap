@@ -35,7 +35,7 @@ Related pages:
 - [`lint`: the workflows and scripts themselves](#lint-the-workflows-and-scripts-themselves)
 - [Every job and every hanging step has a timeout](#every-job-and-every-hanging-step-has-a-timeout)
 - [Downloads retry on a stall, not on an answer](#downloads-retry-on-a-stall-not-on-an-answer)
-- [Playwright browsers: CDN first, apt only for an engine that fails](#playwright-browsers-cdn-first-apt-only-for-an-engine-that-fails)
+- [Playwright browsers: the CDN on the runner, the image for WebKit](#playwright-browsers-the-cdn-on-the-runner-the-image-for-webkit)
 - [`rerun-infra`: one more attempt after an outage](#rerun-infra-one-more-attempt-after-an-outage)
 - [Three server rulesets guard `main` and the tags](#three-server-rulesets-guard-main-and-the-tags)
 - [Job steps are scripts you can run by hand](#job-steps-are-scripts-you-can-run-by-hand)
@@ -171,13 +171,13 @@ held its pass to the step's timeout.
 
 ## Downloads retry on a stall, not on an answer
 
-apt and the Playwright CDN stall rather than fail, and a stalled step is never retried. So every
-Playwright install (`e2e`, `anchor`, `playground`, `anchor-mutants`) runs through
-`tools/ci-playwright.sh`, which runs the download under `tools/ci-retry.sh`.
+apt, the Playwright CDN and image registries stall rather than fail, and a stalled step is never
+retried. So the browser fetch in `tools/ci-playwright.sh` and the image pull in
+`tools/ci-playwright-server.sh` run under `tools/ci-retry.sh`.
 
 How `ci-retry.sh` works:
 
-- Each attempt gets its own deadline: 300 s for the CDN, 150 s for apt. There are three attempts.
+- Each attempt gets its own deadline: 300 s for the CDN and for the image pull. There are three attempts.
   The job timeout is only the backstop.
 - Each attempt runs in a session of its own and is killed by process group. Why: `timeout` signals
   only the child it started, and a surviving `apt-get` keeps the lists lock.
@@ -204,24 +204,27 @@ How `ci-retry.sh` gives up:
 | stalled, or ended on an exit `CI_RETRY_ON` names | an `::error` titled `Upstream outage (safe to rerun)` |
 | any other exit | an `::error` with no title: it cannot tell an outage from an answer |
 
-## Playwright browsers: CDN first, apt only for an engine that fails
+## Playwright browsers: the CDN on the runner, the image for WebKit
 
-`tools/ci-playwright.sh` fetches the engines it is given from Playwright's CDN. The default is
-Chromium. It launches each engine and goes to apt only for the engines whose launch fails.
+No job runs apt for a browser. Why: WebKit needs about 117 MB of `.deb` that GitHub's image lacks,
+and installing them per run tied `anchor` to apt mirrors and to a cached package set that `dpkg`
+could leave half-installed (2026-12-03: an `icu-devtools` upgrade whose `Breaks` dpkg refused).
 
-| Job | Engines |
-|---|---|
-| `e2e`, `playground` | Chromium's headless shell (`--only-shell`) |
-| `anchor` | Chromium's headless shell, Firefox and WebKit |
+| Job | Engines | From |
+|---|---|---|
+| `e2e`, `playground` | Chromium's headless shell (`--only-shell`) | the CDN, on the runner: `tools/ci-playwright.sh` |
+| `anchor`, `anchor-mutants` | Chromium, Firefox and WebKit | Playwright's image: `tools/ci-playwright-server.sh` |
 
-WebKit does not launch on GitHub's image and needs 117 MB of `.deb` from apt. `anchor` keeps them in
-`actions/cache` at `~/.cache/playwright-debs`, keyed by the runner image and Playwright's version.
-It passes the directory as `PW_DEB_CACHE`. apt then downloads only packages that changed since the
-save.
+`tools/ci-playwright.sh` fetches the engines it is given from Playwright's CDN and launches each.
+An engine that does not launch fails the step.
 
-On an exact hit (the same image version), `ci-playwright.sh` installs the cached set with `dpkg -i`
-and runs no apt at all. apt runs only when that set does not make WebKit launch. A new image
-version starts from the previous version's set (`restore-keys`) and saves its own.
+`tools/ci-playwright-server.sh` pulls `mcr.microsoft.com/playwright:v<version>-noble` for the
+Playwright version in the lock and starts `playwright run-server` in it, with `--network host`. The
+server runs this checkout's own `node_modules`, mounted read-only, so the client and the browsers
+can never be of two versions. The script opens a page in each engine through the server, then
+prints the endpoint. `.github/actions/stand` returns it as `pw-server`, the job puts it in `PW_SERVER`, and `tools/anchor-check.mjs` connects there
+instead of launching a browser. Without `PW_SERVER` it launches locally, as on a developer's
+machine.
 
 ## `rerun-infra`: one more attempt after an outage
 
@@ -305,6 +308,7 @@ Most of what the jobs run lives in scripts:
 
 - `tools/stage.sh`
 - `tools/ci-playwright.sh`
+- `tools/ci-playwright-server.sh`
 - `tools/ci-stand.sh`
 - `tools/ci-install.sh`
 - `tools/e2e.mjs`
@@ -485,7 +489,7 @@ red too.
 `e2e`, `anchor`, `playground` and `anchor-mutants` bring their router up through one local
 composite action, `.github/actions/stand`: owlab and its fetch cache, this week's saved router image,
 the router started in the background, Node and `npm ci`, the Playwright engines the job names
-(`engines`), the 9999.0.0 build when the job asks for it (`build-package`), and the wait for the
+(`engines` on the runner, `served-engines` from Playwright's image), the 9999.0.0 build when the job asks for it (`build-package`), and the wait for the
 router. A change to how a stand comes up is made there once. Composite steps take no
 `timeout-minutes`, so the 25-minute wait for the router runs under `timeout`. `e2e` saves the router
 image after its verdict from the action's `stand-key` output.
@@ -604,7 +608,7 @@ these:
 - `tools/lib/stands.mjs`, `tools/lib/util.mjs`, `tools/lib/root.mjs`;
 - `tools/stage.sh`;
 - a script the job runs: `tools/ci-stand.sh`, `tools/ci-install.sh`, `tools/ci-retry.sh`,
-  `tools/ci-playwright.sh`;
+  `tools/ci-playwright-server.sh`;
 - the npm manifest or lock;
 - `owlab.yaml`;
 - the workflow itself.
