@@ -183,8 +183,11 @@ async function main() {
 
 	/* Every body is recorded from `route.fetch()` and only then handed to the page (`route.fulfill`).
 	 * Reading `response.body()` off a `response` event asked CDP for its copy instead, which
-	 * Chromium is free to drop first (the page navigated, its resource buffer filled): run
-	 * 47174100700 lost view/dashboard/lib/history.js that way. Here the page cannot receive a byte
+	 * Chromium drops once its page navigates away: in run 47174100700 login()'s landing dashboard
+	 * was still loading view/dashboard/lib/history.js when teardown() left it, and staticSeen had
+	 * already claimed the file, so the overview page's own load of it was skipped too. Fetching the
+	 * file again from node would record a second request, not the one the page got, and leave the
+	 * ubus replies and the documents on the old read. Here the page cannot receive a byte
 	 * this recorder was not given first, so there is no copy left to lose. `pick` names what to
 	 * record of a request, or returns nothing to let it pass untouched. */
 	async function recordThrough(ctx, pick) {
