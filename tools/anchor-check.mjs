@@ -187,6 +187,12 @@ const SAMPLE = async ([ secs, tol, still, y0 ]) => {
 	const t0 = performance.now(), top0 = sc.scrollTop, h0 = sc.scrollHeight;
 	let last = null, max = 0, off = 0, painted = 0;
 	const frames = [], ros = [];
+	const r10 = (x) => Math.round(x * 10) / 10;
+	const desc = (e) => e.tagName + (e.id ? '#' + e.id : '') + (e.className && typeof e.className === 'string' ? '.' + e.className.trim().split(/\s+/).slice(0, 2).join('.') : '') + (e.hasAttribute('data-fs-floor') ? '[floor ' + e.style.minHeight + ']' : '');
+	const geo = () => ({ at: sc.scrollTop,
+		floors: [ ...document.querySelectorAll('[data-fs-floor]') ].map((b) => { const r = b.getBoundingClientRect(); return [ desc(b), r10(r.top), r10(r.bottom) ]; }).filter((x) => x[2] > -40 && x[1] < innerHeight),
+		top: [ ...new Set([ 0.5, 1.5, 4, 10, 30 ].flatMap((y) => document.elementsFromPoint(innerWidth / 2, y).slice(0, 4).map((e) => y + ':' + desc(e) + '@' + r10(e.getBoundingClientRect().top) + '/' + r10(e.getBoundingClientRect().bottom)))) ] });
+	const geo0 = geo();
 	/* What the reader is shown: a ResizeObserver callback runs after every animation frame callback
 	 * of its frame, the theme's correction included, and before the paint. The view resizes in the
 	 * frame the growth lands in. */
@@ -220,7 +226,7 @@ const SAMPLE = async ([ secs, tol, still, y0 ]) => {
 		rows: view.textContent.includes('anchor-check-'),
 		/* ms from the last wheel event the page saw to the start, for the log */
 		lag: Math.round(t0 - (window.__acWheelAt || t0)),
-		trace: { t0: Math.round(t0), frames, ros, ev: (window.__acTrace || []).filter((x) => x[1] >= t0) } };
+		trace: { t0: Math.round(t0), geo0, geo1: geo(), frames, ros, ev: (window.__acTrace || []).filter((x) => x[1] >= t0) } };
 };
 
 /* debug: events and offsets around each change. No layout read in the listeners: one in a scroll
@@ -266,6 +272,10 @@ async function open(browser, width, cell, cookies) {
 	await ctx.addInitScript(() => addEventListener('wheel', () => { window.__acWheelAt = performance.now(); }, { capture: true, passive: true }));
 	const page = await ctx.newPage();
 	if (TRACE) await page.addInitScript(TRACE_INIT);
+	if (process.env.ANCHOR_EXCLUDE_FLOOR && cell === 'fs') await page.addInitScript(() => {
+		const add = () => { const st = document.createElement('style'); st.setAttribute('data-fs-shell', ''); st.textContent = '[data-fs-floor] { overflow-anchor: none; }'; document.documentElement.appendChild(st); };
+		if (document.documentElement) add(); else document.addEventListener('DOMContentLoaded', add);
+	});
 	if (cell.startsWith('nn')) await page.addInitScript(NO_NATIVE);
 	/* a load that timed out on a stand that answers measured nothing, and is measured again; WebKit and
 	 * Firefox run only here, so theme code that holds their load must not read as the stand */
