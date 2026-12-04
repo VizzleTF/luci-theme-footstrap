@@ -176,12 +176,14 @@ const SAMPLE = async ([ secs, tol, still, y0 ]) => {
 		return e || null;
 	};
 	const shift = () => {
+		window.__acSelf = true;
 		const ds = [];
 		for (const t of tracked) {
 			const e = find(t);
 			if (e && e.getClientRects().length) ds.push(e.getBoundingClientRect().top - t.top0);
 		}
 		ds.sort((a, b) => a - b);
+		window.__acSelf = false;
 		return ds;
 	};
 	const t0 = performance.now(), top0 = sc.scrollTop, h0 = sc.scrollHeight;
@@ -226,6 +228,7 @@ const SAMPLE = async ([ secs, tol, still, y0 ]) => {
 		rows: view.textContent.includes('anchor-check-'),
 		/* ms from the last wheel event the page saw to the start, for the log */
 		lag: Math.round(t0 - (window.__acWheelAt || t0)),
+		reads: (() => { const mos = (window.__acTrace || []).filter((x) => x[0] === 'mo' && x[1] >= t0).map((x) => x[1]); const out = {}; for (const r of (window.__acReads || [])) { const near = mos.find((m) => r[0] >= m - 60 && r[0] <= m + 150); if (near == null) continue; const k = Math.round(near - t0) + ' ' + r[1] + ' ' + r[2]; out[k] = (out[k] || 0) + 1; } return out; })(),
 		trace: { t0: Math.round(t0), wall0: Date.now() - Math.round(performance.now() - t0), geo0, geo1: geo(), frames, ros, ev: (window.__acTrace || []).filter((x) => x[1] >= t0) } };
 };
 
@@ -241,6 +244,22 @@ const TRACE_INIT = () => {
 		T.push([ 'mo', Math.round(performance.now()), a, r ]);
 	}).observe(document.documentElement, { childList: true, subtree: true });
 	if (document.documentElement) mo(); else document.addEventListener('DOMContentLoaded', mo);
+	/* who reads layout: every call of a layout-reading API, with its caller */
+	const R = (window.__acReads = []);
+	const who = () => { const st = (new Error().stack || '').split('\n').filter((l) => !/anchor-check|__ac|^Error/.test(l)); return st.slice(0, 3).map((l) => l.replace(/^.*\/(luci-static|cgi-bin)\//, '').replace(/\?v=[^:]*/, '').trim()).join(' < '); };
+	const tap = (proto, name, kind) => {
+		const d = Object.getOwnPropertyDescriptor(proto, name);
+		if (!d) return;
+		if (kind === 'get') Object.defineProperty(proto, name, { ...d, get() { if (!window.__acSelf && R.length < 200000) R.push([ performance.now(), name, who() ]); return d.get.call(this); } });
+		else { const f = d.value; proto[name] = function () { if (!window.__acSelf && R.length < 200000) R.push([ performance.now(), name, who() ]); return f.apply(this, arguments); }; }
+	};
+	for (const n of [ 'getBoundingClientRect', 'getClientRects', 'scrollIntoView' ]) tap(Element.prototype, n, 'fn');
+	for (const n of [ 'scrollTop', 'scrollHeight', 'clientWidth', 'clientHeight', 'scrollWidth' ]) tap(Element.prototype, n, 'get');
+	for (const n of [ 'offsetHeight', 'offsetWidth', 'offsetTop' ]) tap(HTMLElement.prototype, n, 'get');
+	for (const n of [ 'elementFromPoint', 'elementsFromPoint' ]) tap(Document.prototype, n, 'fn');
+	const gcs = window.getComputedStyle; window.getComputedStyle = function () { if (!window.__acSelf && R.length < 200000) R.push([ performance.now(), 'getComputedStyle', who() ]); return gcs.apply(this, arguments); };
+	const sy = Object.getOwnPropertyDescriptor(window, 'scrollY');
+	if (sy && sy.get) Object.defineProperty(window, 'scrollY', { ...sy, get() { if (!window.__acSelf && R.length < 200000) R.push([ performance.now(), 'scrollY', who() ]); return sy.get.call(this); } });
 };
 
 /* An engine without scroll anchoring, as the theme sees one: the platform says so, and nothing anchors. */
@@ -485,6 +504,7 @@ function judgeAll() {
 		console.log(`${k}: reader moved (end/max/frames off/painted off of the change) footstrap ${show(c.fs)}, bootstrap ${show(c.bs)}; `
 			+ `no native: footstrap ${show(c.nn)}, correction off ${show(c.nnOff)}`);
 		if (TRACE) for (const n of [ 'fs', 'bs' ]) if (c[n] && c[n].trace) console.log(`  TRACE ${k} ${n} off${c[n].off} ${JSON.stringify(c[n].trace)}`);
+		if (TRACE && kind === 'shrink' && c.fs && c.fs.reads) for (const [ r, n ] of Object.entries(c.fs.reads)) console.log(`  READS ${k} fs ${n}x ${r}`);
 		/* bootstrap floors nothing, so nothing is left to change once its reader lets go: no reference there */
 		const ref = kind !== 'scroll';
 		if (![ 'fs', 'nn', 'nnOff', ...(ref ? [ 'bs' ] : []) ].map((n) => valid(c[n], kind, `${k} ${n}`)).every(Boolean)) continue;

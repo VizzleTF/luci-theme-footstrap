@@ -31,6 +31,12 @@ jobs:
           build-package: 'true'
       - timeout-minutes: 5
         run: sh tools/ci-install.sh owrt2410 dist/all/luci-theme-footstrap_[0-9]*_all.ipk
+      # the dev build over it, as anchor-mutants deploys one: readable callers in the trace
+      - run: |
+          FOOTSTRAP_VERSION=9999.0.0 ./tools/stage.sh --dev
+          c="owlab-$(owlab status -json | jq -r .project)-owrt2410"
+          tar -C dist/root -cf - www usr/share/ucode | docker exec -i "$c" tar -C / -xf -
+          docker exec "$c" sh -c 'rm -f /tmp/luci-indexcache* /tmp/luci-modulecache/*'
       - name: Measure webkit@390 four times
         timeout-minutes: 45
         shell: bash
@@ -52,9 +58,10 @@ jobs:
           for i in 1 2; do
             rc=0
             inimg node tools/anchor-check.mjs --router owrt2410 --engines webkit --widths 390 --rows "$ROWS" > "$RUNNER_TEMP/trace/run$i.txt" 2>&1 || rc=$?
-            grep -vE '^  TRACE webkit@|Unknown logging channel|pw:browser' "$RUNNER_TEMP/trace/run$i.txt"
+            grep -vE '^  TRACE webkit@|^  READS |Unknown logging channel|pw:browser' "$RUNNER_TEMP/trace/run$i.txt"
             grep -E 'ScrollAnchoring|<launching>|=> wsEndpoint|<launched>' "$RUNNER_TEMP/trace/run$i.txt" | grep -v 'Unknown logging' | sed -E 's/ \[\/home.*//' || true
             grep -E '^  TRACE webkit@390 shrink (fs|bs)' "$RUNNER_TEMP/trace/run$i.txt" || true
+            grep -E '^  READS ' "$RUNNER_TEMP/trace/run$i.txt" | sort -t' ' -k6,6n | head -400 || true
             echo "run $i rc=$rc"
             [ "$rc" -eq 0 ] || fails=$((fails + 1))
           done
