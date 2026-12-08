@@ -302,7 +302,9 @@ WebKit 27.2 put a reader 526 px down at 0 on every poll until `fs-fit.js` floore
 `.Dashboard` ([#90](https://github.com/VizzleTF/luci-theme-footstrap/pull/90)).
 
 A dashboard cell measured nothing when the reader parked less than 100 px down, no poll refilled the
-view while they were watched, fewer than 5 elements were tracked, or the dashboard did not render.
+view while they were watched, fewer than 4 elements were tracked, or the dashboard did not render.
+The floor is 4, not 5, because 24.10's last box at 390 px holds only 4: Wireless on a stand with no
+radio, its heading and 3 of its 4 column headers (Hostname repeats the Devices table's).
 
 The step fails with every `FAIL` line in its detail. The check gives up on itself after 20 min with
 a `FAIL`.

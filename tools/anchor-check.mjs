@@ -30,7 +30,7 @@
  * the lease rows never came or went in its view, no tick landed while they scrolled, they never held
  * still after, fewer than MIN_TRACKED elements were seen, the no-native cells measured another
  * page, or the stand stopped answering. On the dashboard: the reader parked less than DASH_DEPTH
- * down, no poll refilled it while they were watched, or fewer than MIN_TRACKED elements were seen.
+ * down, no poll refilled it while they were watched, or fewer than DASH_MIN_TRACKED elements were seen.
  *
  *   node tools/anchor-check.mjs --router owrt2512 [--engines chromium,firefox,webkit] [--widths 1280,390] [--rows 4]
  *
@@ -74,6 +74,9 @@ const MIN_TRACKED = 5;
 const SECS = 15;		/* sampling window; the growth is written 1.5 s in, a poll is 5 s */
 const DASH_SECS = 12;		/* the dashboard's window: two of its polls and their refill */
 const DASH_DEPTH = 100;		/* px: a dashboard reader parked less deep has little offset to lose */
+/* 24.10's last box at 390px, Wireless on a stand with no radio, holds 4: its h3 and 3 of its 4 column
+ * headers (Hostname repeats the Devices table's) */
+const DASH_MIN_TRACKED = 4;
 
 const sh = (script, input) => {
 	try {
@@ -464,7 +467,7 @@ const validDash = (x, where) => {
 	if (!x) fails.push(`${where}: the dashboard did not render — measured nothing`);
 	else if (x.depth < DASH_DEPTH) fails.push(`${where}: the reader parked ${x.depth}px down — measured nothing`);
 	else if (x.ticks < 1) fails.push(`${where}: no poll refilled the dashboard in ${DASH_SECS} s — measured nothing`);
-	else if (x.tracked < MIN_TRACKED) fails.push(`${where}: ${x.tracked} elements seen — measured nothing`);
+	else if (x.tracked < DASH_MIN_TRACKED) fails.push(`${where}: ${x.tracked} elements seen — measured nothing`);
 	else return true;
 	return false;
 };
