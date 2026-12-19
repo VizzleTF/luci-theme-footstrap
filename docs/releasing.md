@@ -248,8 +248,8 @@ numbers come from comments in the code. Any other path in the Check A list: chec
 
 | Path in the diff | Rows |
 |---|---|
-| `styles/` | the visual rows: #1, #5, #7, #9, #10, #11 (`styles/` comments cite #5, #7, #9, #10) |
-| `fs-select.js` | #2, any `<select>` |
+| `styles/` | the visual rows: #1, #5, #7, #9, #10, #11, #108 (`styles/` comments cite #5, #7, #9, #10) |
+| `fs-select.js` | #2, any `<select>`; #108 |
 | `fs-fit.js` | #1 (the stacked table), #41/#75 (the `min-height` floors), scroll creep |
 | `menu-footstrap.js`, `*.ut`, `fs-sheets.js` | every row |
 
@@ -269,6 +269,7 @@ The rows for #3, #4, #5 and #8 come from the issue reports.
 | #4 | System → Appearance, the login and page background | choosing and uploading a background works and shows after a reload |
 | #5 | `admin/system/attendedsysupgrade/configuration`; `admin/status/overview` (port and network cards, client list) | the "Address" field is wide enough for a URL; the cards match the README screenshots; a MAC address stays on one line |
 | #8 | OpenClash (`luci-app-openclash`, in `owlab.yaml`'s third-party apps) | the theme's styles apply on the OpenClash page |
+| #108 | DAWN → Network Overview (`luci-app-dawn`, not on the stands; without radios `get_network` is empty, so mock it) at 1291px with the sidebar | HT and VHT in the Clients table break between words, not letters; the outer table scrolls inside its frame |
 | #17 | the release assets, not a page | `manifest.txt` and `manifest.txt.sig` are present; `latest/download/manifest.txt` serves that file; `usign -V` passes with `release.pub`; `awk '$1=="pkg"'` yields one line per format; no install or update path touches `api.github.com` |
 
 The #17 row guards installs as well as readers. A router the feed cannot serve is installed from the
