@@ -106,7 +106,7 @@
 		background-image: linear-gradient(var(--fs-panel2), var(--fs-panel2));
 		backdrop-filter: blur(12px);
 	}
-	:root[data-wallpaper][data-glass] #view .table.fs-xscroll :is(.tr, tr) > :first-child {
+	:root[data-wallpaper][data-glass] #view .table.fs-xscroll :is(.tr, tr):not(.table .table *) > :first-child {
 		--fs-panel: var(--fs-glass-stuck);
 		backdrop-filter: blur(12px);
 	}

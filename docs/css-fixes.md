@@ -293,7 +293,14 @@ clips the section.
 That holds for every table this layer reaches: config tables, key/value includes, meter rows.
 
 None of them is measured or cards on demand, so containment is the only outcome. The full table:
-"The floor, and why exactly one tier has one" below.
+"The floor, and which tables have one" below.
+
+The exception is a table that holds a table, and the one inside it: `.table:has(.table) .td` is
+`break-word` (issue #108). DAWN's Network Overview puts a Clients table in a cell of a nine-column
+one. With `anywhere` the outer table took the inner one's width down to a character a column: HT
+was 38px and "Available" took four lines, against 72px and one line under bootstrap. Whole words need
+more room than the card breakpoint leaves (1045px in Firefox, 1101px in Chromium, against 1011px
+of content at a 1291px window), so `fs-select.js` measures such a table and scrolls it.
 
 ### Tables: roles survive a `display` override
 
@@ -747,7 +754,7 @@ discriminator is whether the table has a header row, never who wrote it:
 | Tier | Reached by | What it does |
 |---|---|---|
 | measured card | a header row, not `.cbi-section-table`: `fs-select.js` tags `.table.fs-dt` | folds into labelled cards when it stops fitting, at any width |
-| `@container` card | `.cbi-section-table` | folds when `.cbi-map` is under 992px, never measured |
+| `@container` card | `.cbi-section-table` | folds when `.cbi-map` is under 992px; never measured, except one that holds a table, which scrolls above that |
 | scroll | no header row | `display: block; overflow-x: auto` on the table itself |
 
 The roots are listed once in `fs-select.js` (`ROOTS`), and every query is built from them.
@@ -772,7 +779,7 @@ A table with no header scrolls: a card would print values with nothing saying wh
 The scroll rule is not scoped to a phone. A 400px panel on a desktop hits the same wall, and
 `overflow` paints a scrollbar only when there is something to scroll.
 
-### The floor, and why exactly one tier has one
+### The floor, and which tables have one
 
 A cell that may break anywhere has a min-content of one character (css-text-3 §5.4). Auto table
 layout can then starve a column instead of overflowing, and `fit.overflows()` goes blind.
@@ -784,9 +791,10 @@ So the break value follows the tier:
 | measured data table, while it is a table | `break-word` (`theme/30-tables.css`) | it can card, drop columns or shred one column, so it must report what it needs |
 | carded data table | `anywhere` | every value owns its row |
 | config table, key/value include, meter rows, realtime legend | `anywhere` (`base/40-tables.css`) | not measured and cannot card, so containment is the only outcome |
+| a table holding a table, and the one inside | `break-word` (`base/40-tables.css`) | the outer one is measured and scrolls (issue #108) |
 | header row, first column | `break-word` (`base/40-tables.css`) | the labels the table is read by (issues #32, #36) |
 
-These four decide how a cell may break, and none sits under a viewport query.
+These five decide how a cell may break, and none sits under a viewport query.
 
 An identity column (a MAC, a PID) needs no `nowrap` of its own. It has no break opportunity, so the
 `break-word` floor keeps it whole.
@@ -811,7 +819,7 @@ Rungs 2 and 3 need no threshold: the next measurement is the guard. The only num
 `CRAMPED` (568), below which a table has stopped being a table.
 
 A `.table` with no header row scrolls inside itself (`.fs-xscroll`), but only when it overflows
-and holds no widget. `overflow-x: auto` makes `overflow-y` auto too, so a scrolling table clips
+and holds no widget. So does a `.cbi-section-table` that holds another table. `overflow-x: auto` makes `overflow-y` auto too, so a scrolling table clips
 every popup inside it.
 
 The scrolled table pins its first column, takes a tab stop with `role="group"` and a name, and
