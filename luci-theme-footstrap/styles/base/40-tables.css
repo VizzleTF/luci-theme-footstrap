@@ -28,6 +28,9 @@
 	.table .td { overflow-wrap: anywhere; }
 	.table .th,
 	.table .tr > .td:first-child { overflow-wrap: break-word; }
+	/* a table holding a table, and the one it holds: `anywhere` starved DAWN's HT column to 38px, four
+	 * lines for "Available" (issue #108). fs-select.js scrolls the outer one when this floor overflows. */
+	.table:has(.table) .td { overflow-wrap: break-word; }
 
 	.table .tr:first-child .th {
 		font-weight: var(--fs-weight-bold);

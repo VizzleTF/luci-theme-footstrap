@@ -417,11 +417,12 @@
 	.table.fs-rowstack .td { padding-inline: 0; padding-block: var(--fs-space-1); }
 
 	/* pins the row's NAME while scrolling — its own background (a row's fill does not travel
-	 * with a sticky cell) and a hairline so it reads as an edge, not text over text. */
-	#view .table.fs-xscroll .tr > :first-child,
-	#modal_overlay .table.fs-xscroll .tr > :first-child,
-	#view .table.fs-xscroll tr > :first-child,
-	#modal_overlay .table.fs-xscroll tr > :first-child {
+	 * with a sticky cell) and a hairline so it reads as an edge, not text over text. Not a nested
+	 * table's rows: they would pin to the same edge, over the row's name. */
+	#view .table.fs-xscroll .tr:not(.table .table *) > :first-child,
+	#modal_overlay .table.fs-xscroll .tr:not(.table .table *) > :first-child,
+	#view .table.fs-xscroll tr:not(.table .table *) > :first-child,
+	#modal_overlay .table.fs-xscroll tr:not(.table .table *) > :first-child {
 		position: sticky; inset-inline-start: 0; z-index: 2;
 		background: var(--fs-panel);
 		border-inline-end: var(--fs-hairline);

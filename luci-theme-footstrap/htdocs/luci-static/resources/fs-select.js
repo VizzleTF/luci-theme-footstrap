@@ -428,8 +428,13 @@ function fitTables() {
  * rows is its purpose (WCAG 2.2 SC 1.4.10 excepts two-dimensional scrolling). But `overflow-x:
  * auto` computes `overflow-y` to `auto` too, clipping every popup inside, so a header-less table
  * that holds controls stacks instead: Network -> Diagnostics needs 338px in 320px. */
-const scrollables = () => inRoots('.table:not(.fs-dt):not(.cbi-section-table)');
-const HOLDS_CONTROLS = '.cbi-dropdown, .cbi-dynlist, .cbi-tooltip-container, .cbi-progressbar, select, input, textarea, [data-tooltip]';
+const scrollables = () => inRoots('.table:not(.fs-dt)');
+/* a config table is never measured, except one holding a table (DAWN's Network Overview, issue #108):
+ * its cells keep whole words, so it can overflow between the 992px card and its own floor */
+const measured = (t) => !t.classList.contains('cbi-section-table') || t.querySelector('.table');
+const CONTROLS = '.cbi-dropdown, .cbi-dynlist, .cbi-tooltip-container, .cbi-progressbar, select, input, textarea';
+/* a config table's [data-tooltip] is no reason to stack: luci-base draws it on <body>, unclipped */
+const HOLDS_CONTROLS = CONTROLS + ', [data-tooltip]';
 
 /* ---- making a scroll box reachable, and handing the markup back as it was found ----
  * Firefox makes scrollers focusable, Chrome since 132 only when they hold no focusable child,
@@ -460,7 +465,7 @@ function fitScrollables() {
 	/* every table uncollapsed, then every one measured, then every one decided (fs-fit rule 4) */
 	const todo = [];
 	document.querySelectorAll(scrollables()).forEach((t) => {
-		if (t.querySelector(OPEN_LIST)) return;	/* see fitTables() */
+		if (!measured(t) || t.querySelector(OPEN_LIST)) return;	/* see fitTables() */
 		todo.push({ t, was: t.classList.contains('fs-xscroll'), wasStack: t.classList.contains('fs-rowstack') });
 		t.classList.remove('fs-xscroll', 'fs-rowstack');
 	});
@@ -475,7 +480,7 @@ function fitScrollables() {
 			return;
 		}
 		/* a table of controls stacks; a table of values scrolls and keeps its shape */
-		if (over && t.querySelector(HOLDS_CONTROLS)) {
+		if (over && t.querySelector(t.classList.contains('cbi-section-table') ? CONTROLS : HOLDS_CONTROLS)) {
 			t.classList.add('fs-rowstack');
 			if (was) unreach(t);
 			return;
