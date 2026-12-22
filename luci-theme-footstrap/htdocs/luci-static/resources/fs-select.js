@@ -42,7 +42,6 @@ function addOptgroups(sel, node) {
 
 		const groupLi = E('li', {
 			class: 'group-title',
-			style: 'font-weight: bold; pointer-events: none;',
 			'aria-disabled': 'true'
 		}, [ child.label ]);
 
@@ -52,7 +51,6 @@ function addOptgroups(sel, node) {
 				continue;
 
 			item.classList.add('group-item');
-			item.style.paddingLeft = '20px';
 		}
 
 		ul.insertBefore(groupLi, firstLi);

@@ -288,6 +288,15 @@
 		background: none; border: 0; overflow: visible; box-shadow: none;
 	}
 
+	/* Native <select> optgroups restored by fs-select.js after ui.Dropdown flattens them. */
+	.cbi-dropdown > ul.dropdown > li.group-title {
+		font-weight: bold;
+		pointer-events: none;
+	}
+	.cbi-dropdown > ul.dropdown > li.group-item {
+		padding-left: 20px;
+	}
+
 	.cbi-section-table .td .cbi-dropdown:not(.btn):not(.cbi-button),
 	.cbi-section-table .td .cbi-input-select,
 	.cbi-section-table .td select,
