@@ -1,3 +1,11 @@
+## [Unreleased]
+
+### Fixed
+
+- **A page that takes more than 15 seconds to load no longer draws over the page you opened after it.** If you clicked another page meanwhile, the slow one still finished later and replaced its content, so the menu said DHCP and the page showed Overview. The theme now opens the next page with a full load when the previous one has not finished within 15 seconds.
+
+- **A dialog that the page you are leaving opens while it finishes loading closes when the next page appears.** It used to stay open over the next page.
+
 ## [0.14.23] — 2026-12-20
 
 ### Changed

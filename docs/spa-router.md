@@ -278,6 +278,9 @@ registry entries.
 `renderedIn()` resolves when a child that is not the spinner appears, or when a mutation leaves the
 stage empty. A render not complete within 15 s takes the full-load fallback.
 
+So does the next click when the render it waits for hit that limit. That chain can still paint, into
+whatever `#view` is first by then. Only a new document leaves it behind.
+
 The cost: a click during a slow first load waits for that load.
 
 ### The staging window
@@ -346,6 +349,12 @@ poller. `stop()` alone leaves `tick` null, and `Poll.add()` then never starts.
 A `poll-stop` listener hides the "Refreshing"/"Paused" pill, which LuCI never hides. It covers this
 teardown and a view's own `poll.remove()`. The hide runs in `queueMicrotask()`, after luci.js's
 own listener, and declines on a non-empty queue.
+
+### A dialog the outgoing render opened late is closed
+
+`navigate()` calls `ui.hideModal()` at the click. Teardown calls it again, because the outgoing page
+may have opened a dialog while it finished rendering. The incoming view has not started, so the
+dialog cannot be its own. An expired session's dialog stays.
 
 ### The uci cache is dropped and reloaded
 
