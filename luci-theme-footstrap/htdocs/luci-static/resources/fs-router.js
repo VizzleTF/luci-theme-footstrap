@@ -380,7 +380,8 @@ function seed() {
 	const vp = document.getElementById('view');
 	if (vp) {
 		vp.setAttribute('data-page', curPage);
-		_inflight = renderedIn(vp).catch(() => {});
+		_inflight = renderedIn(vp);
+		_inflight.catch(() => {});	/* no click may ever come to handle it */
 	}
 }
 
@@ -602,11 +603,14 @@ function navigate(pathname, push, kbd) {
 	/* Wait for an in-flight prefetch of this class: two requests for one URL do not coalesce. `_seen`
 	 * is marked after the wait, or a superseded navigation would make the next one render twice. */
 	const previous = _inflight;
-	let release;
-	_inflight = new Promise((r) => { release = r; });
+	let release, abandon;
+	_inflight = new Promise((resolve, reject) => { release = resolve; abandon = reject; });
+	_inflight.catch(() => {});
 	progressStart();
 
-	Promise.all([ warmedThen(className), previous.catch(() => {}) ]).then(() => {
+	/* A previous render that never finished may still paint, into whatever `#view` is first by then, so
+	 * its rejection sends this page to a full load, which leaves that chain behind with its document. */
+	Promise.all([ warmedThen(className), previous ]).then(() => {
 		if (gen !== _navGen) return null;
 
 		/* ---- teardown, now that the previous render is finished ----
@@ -618,6 +622,8 @@ function navigate(pathname, push, kbd) {
 		poll.stop();
 		clearViewIntervals();
 		poll.start();
+		/* The outgoing render may have opened a dialog since the click; the incoming one has not started. */
+		if (!_expired) ui.hideModal();
 		const uciWarm = flushUciCache();
 
 		/* Keep <body data-page> in sync with the route: chrome modules read it as the route'S identity,
@@ -666,6 +672,7 @@ function navigate(pathname, push, kbd) {
 	}).catch((e) => {
 		console.error('footstrap: SPA nav to ' + className + ' failed, falling back to a full load', e);
 		if (gen === _navGen) window.location = pathname;
+		else abandon(e);
 	}).then(() => {
 		progressEnd();
 		release();
