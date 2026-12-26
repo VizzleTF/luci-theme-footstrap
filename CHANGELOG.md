@@ -14,6 +14,8 @@
 
 - **The help text in a rich dropdown and the captions of radio buttons use the interface font.** They were set in the monospace font, which is for values.
 
+- **The dropdown under a list of values is as wide as the list.** In a list with predefined choices it was 210px wide under 440px rows.
+
 ## [0.14.23] — 2026-12-20
 
 ### Changed

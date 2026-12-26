@@ -47,7 +47,6 @@
 	.td > input[type="password"],
 	.td > select,
 	.td > .cbi-dropdown:not(.btn):not(.cbi-button),
-	.cbi-dynlist > .add-item > .cbi-dropdown,
 	.cbi-section-create > * > input { width: 100%; }
 
 	/* --- live components that bypassed the theme --- */
