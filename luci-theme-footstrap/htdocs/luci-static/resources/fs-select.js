@@ -40,9 +40,11 @@ function addOptgroups(sel, node) {
 		if (!firstLi)
 			continue;
 
+		/* `unselectable` is ui.js's own mark for a row toggleItem() skips and openDropdown() gives no tabindex */
 		const groupLi = E('li', {
 			class: 'group-title',
-			'aria-disabled': 'true'
+			role: 'presentation',
+			unselectable: ''
 		}, [ child.label ]);
 
 		for (const option of options) {
@@ -161,14 +163,19 @@ function enhance(sel) {
 	 * the `change` we dispatch on `sel` below produces. */
 	node.addEventListener('widget-change', (ev) => ev.stopPropagation(), { signal: ac.signal });
 
-	/* ui.Dropdown handles Enter and Space on every focused <li>. Keep group
-	 * headings in the navigation order, but prevent them from being selected. */
+	/* ui.js's arrow keys step to the adjacent <li>; a group heading takes no focus, so step over it */
 	node.addEventListener('keydown', (ev) => {
-		if ((ev.keyCode === 13 || ev.keyCode === 32) &&
-		    ev.target.closest?.('li.group-title')) {
-			ev.preventDefault();
-			ev.stopImmediatePropagation();
-		}
+		const down = ev.keyCode === 40;
+		if ((!down && ev.keyCode !== 38) || !node.hasAttribute('open')) return;
+		const step = down ? 'nextElementSibling' : 'previousElementSibling';
+		const isTitle = (li) => li?.classList.contains('group-title');
+		const from = document.activeElement.closest('li');
+		let li = from ? from[step] : node.querySelector('ul.dropdown')[down ? 'firstElementChild' : 'lastElementChild'];
+		if (!isTitle(li)) return;
+		while (isTitle(li)) li = li[step];
+		ev.preventDefault();
+		ev.stopImmediatePropagation();
+		if (li) dd.setFocus(node, li);
 	}, { capture: true, signal: ac.signal });
 
 	/* stops our own dd->sel dispatch from echoing back through the sel->dd listener */

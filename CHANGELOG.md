@@ -10,6 +10,10 @@
 
 - **The "No password set!" notice disappears as soon as you set a password.** It stayed on System → Administration beside "The system password has been successfully changed", and on every page opened after it, until a reload.
 
+- **A dropdown shows the groups of its list again ([#111](https://github.com/VizzleTF/luci-theme-footstrap/pull/111)).** A native `<select>` with `<optgroup>` lost its group headings in the theme's dropdown. They are back as headings with the options indented under them; a click, the arrow keys and type-ahead skip them.
+
+- **The help text in a rich dropdown and the captions of radio buttons use the interface font.** They were set in the monospace font, which is for values.
+
 ## [0.14.23] — 2026-12-20
 
 ### Changed

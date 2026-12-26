@@ -29,6 +29,8 @@
 	.cbi-value-field,
 	.cbi-value-field *:where(:not(.btn, .cbi-button, .cbi-value-description)) { font-family: var(--fs-font-mono); }
 	.cbi-value-description { font-family: var(--fs-font-sans); text-wrap: pretty; }
+	/* ui.Select's radio/checkbox widget: the caption beside each box is a label too */
+	.cbi-value-field :is(.cbi-radio, .cbi-checkbox) > span { font-family: var(--fs-font-sans); }
 
 	/* not the generic input's fixed 210px (above): mono + padded --fs-space-3, 210px clipped a URL mid-domain (issue #5); elastic, capped to the dynlist's ceiling */
 	.cbi-value-field input[type="text"],
