@@ -522,7 +522,7 @@ A router this week's green `e2e` already built is not built again.
 1. Once its leg passes, `e2e` saves the router's image with `docker save`. The key is the router,
    `owlab.yaml`, owlab's version and the ISO week.
 2. `e2e`, `anchor`, `playground` and `anchor-mutants` restore it.
-3. `ci-stand.sh` loads it and starts it with `owlab up --no-build` (owlab 0.7.0), which fetches and
+3. `ci-stand.sh` loads it and starts it with `owlab up --no-build` (owlab 0.8.0), which fetches and
    builds nothing. The LuCI probe above follows.
 4. owlab starts the image only when its `org.owlab.inputs` label matches this owlab and this
    `owlab.yaml`.
