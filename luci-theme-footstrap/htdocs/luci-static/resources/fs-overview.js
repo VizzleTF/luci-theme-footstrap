@@ -4,6 +4,7 @@
 'require network';
 'require fs-fit as fit';
 'require fs-chrome as chrome';
+'require fs-router as router';
 
 /* Overview layout and meters: re-arranges the stock System / Memory / Storage sections into a grid,
  * marks the meters up (aria, and data-fs-level warn/danger at the FS_METER_* thresholds), turns
@@ -282,6 +283,7 @@ function pollProgressive(includes, containers, first_load) {
 	/* Nobody awaits this on the first load, so a rejection would surface as an unhandled one; `run`
 	 * rejects for one ordinary reason: flushCache() on an expired session. */
 	_inflight.catch(() => {});
+	router.hold(_inflight);
 
 	/* first load resolves now, so index.render() returns its tree while the sections fill themselves;
 	 * a poll tick resolves when its data is in, as the poller expects */

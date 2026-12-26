@@ -98,6 +98,31 @@ function flushUciCache() {
 }
 let _uciCacheWarned = false;
 
+/* ---- the outgoing page's work already under way finishes before its teardown ----
+ * Emptying `poll.queue` does not stop a running callback. Overview's then read the uci cache
+ * flushUciCache() had dropped, and luci-app-attendedsysupgrade opened its "no preference yet" dialog
+ * over the next page (#110). LuCI clears an entry's `r` while its callback runs; work outside the
+ * poll queue is handed to hold(). Past the limit the caller takes a full load, which leaves the work
+ * behind with its document. */
+const DRAIN_TIMEOUT = 2000;
+const _held = new Set();
+function hold(promise) {
+	const done = () => _held.delete(promise);
+	_held.add(promise);
+	promise.then(done, done);
+}
+function outgoingSettled() {
+	const running = () => _held.size > 0 || poll.queue.some((e) => e.r === false);
+	const until = Date.now() + DRAIN_TIMEOUT;
+	return new Promise((resolve, reject) => {
+		(function check() {
+			if (!running()) resolve();
+			else if (Date.now() < until) window.setTimeout(check, 25);
+			else reject(new Error('the outgoing page was still working after ' + DRAIN_TIMEOUT + ' ms'));
+		})();
+	});
+}
+
 /* ---- a dead session ends the document ----
  * An expired session gets luci-base's modal, which reloads into the login form; navigating on would
  * dismiss it, so the router stops claiming navigations. Signals: a 403 with `X-LuCI-Login-Required:
@@ -611,6 +636,8 @@ function navigate(pathname, push, kbd) {
 	/* A previous render that never finished may still paint, into whatever `#view` is first by then, so
 	 * its rejection sends this page to a full load, which leaves that chain behind with its document. */
 	Promise.all([ warmedThen(className), previous ]).then(() => {
+		if (gen === _navGen) return outgoingSettled();
+	}).then(() => {
 		if (gen !== _navGen) return null;
 
 		/* ---- teardown, now that the previous render is finished ----
@@ -834,5 +861,6 @@ return baseclass.extend({
 	seed,
 	wire: wireRouter,
 	onNavigate,
+	hold,
 	prefetchSegs
 });

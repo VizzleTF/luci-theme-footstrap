@@ -6,6 +6,8 @@
 
 - **A dialog that the page you are leaving opens while it finishes loading closes when the next page appears.** It used to stay open over the next page.
 
+- **A page you leave while it is still refreshing opens nothing over the next one ([#110](https://github.com/VizzleTF/luci-theme-footstrap/issues/110)).** With luci-app-attendedsysupgrade installed, going from Overview to another page sometimes opened "Check online for firmware upgrades", although the preference was saved. The theme dropped LuCI's config cache while Overview was still loading or refreshing, so the check found no preference. The next page now waits for that refresh to end, and opens with a full load if it takes more than 2 seconds.
+
 ## [0.14.23] — 2026-12-20
 
 ### Changed
