@@ -121,7 +121,7 @@ runs:
     # The SDK owfeed fetches on its first build; build.yml's `build` says why the key is what it is.
     - if: inputs.build-package == 'true'
       id: owfeedsetup
-      uses: owfeed/owfeed/setup@v0.5.6
+      uses: owfeed/owfeed/setup@v0.5.9
     - if: inputs.build-package == 'true'
       id: owfeed
       uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6

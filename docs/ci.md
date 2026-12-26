@@ -688,7 +688,7 @@ workflow instead of running steps of ours:
 release:
   needs: [build, e2e, anchor, playground]
   if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
-  uses: owfeed/owfeed/.github/workflows/package.yml@v0.5.6
+  uses: owfeed/owfeed/.github/workflows/package.yml@v0.5.9
   secrets:    { sign-key: …OWFEED_AUTHOR_KEY, usign-key: …FOOTSTRAP_USIGN_KEY }
   with:       { pre-release: sh tools/stage-release.sh,
                 sign-also: install.sh, extra-artifact: playground, notes-file: release-notes.md,

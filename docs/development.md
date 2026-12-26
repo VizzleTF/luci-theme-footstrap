@@ -119,7 +119,7 @@ Install the version CI uses. Find the pins first:
 grep -n 'owfeed/owlab/setup@\|owfeed/owfeed/setup@' .github/workflows/build.yml
 ```
 
-Expected: lines like `uses: owfeed/owlab/setup@v0.7.0` and `uses: owfeed/owfeed/setup@v0.5.6`. The
+Expected: lines like `uses: owfeed/owlab/setup@v0.7.0` and `uses: owfeed/owfeed/setup@v0.5.9`. The
 tag after `@` is the version. Install it, and check the machine:
 
 ```sh
