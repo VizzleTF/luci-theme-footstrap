@@ -332,7 +332,22 @@ The rule and its symptom (`L.itemlist is not a function`) are in
 
 ## Teardown resets the page to fresh-load state
 
-Teardown runs once the previous render has finished.
+Teardown runs once the previous render has finished and the outgoing page's own work has settled.
+
+### Work already under way is waited for
+
+`outgoingSettled()` holds teardown while a poll callback of the outgoing page runs, or a promise
+handed to `hold()` is pending. LuCI sets a queue entry's `r` to `false` for the length of its
+callback. `hold()` is for work outside the queue: `fs-overview.js` hands it Overview's first fill,
+which runs after the page counts as rendered.
+
+Why: emptying `poll.queue` does not stop a callback that has started. Overview's went on to read the
+uci cache teardown had dropped, and `luci-app-attendedsysupgrade` opened its "no preference yet"
+dialog over the next page ([#110](https://github.com/VizzleTF/luci-theme-footstrap/issues/110)).
+
+Work still running after 2 s sends the click to a full load.
+
+The cost: a click that lands inside a tick waits for that tick.
 
 ### Polling restarts on an empty queue
 
