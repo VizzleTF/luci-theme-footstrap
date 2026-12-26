@@ -190,6 +190,7 @@
 					{% const empty_password = (getuid() == 0 && getspnam('root')?.pwdp === '') %}
 					{% if (empty_password): %}
 						{% include('themes/footstrap/partials/notice', {
+							id: 'fs-no-password',
 							title: _('No password set!'),
 							text: _('There is no password set on this router. Please configure a root password to protect the web interface.'),
 							path: "admin/system/admin",

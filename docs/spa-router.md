@@ -371,6 +371,11 @@ own listener, and declines on a non-empty queue.
 may have opened a dialog while it finished rendering. The incoming view has not started, so the
 dialog cannot be its own. An expired session's dialog stays.
 
+### The "No password set!" notice leaves with the missing password
+
+`header.ut` prints the notice once per document, and a swap keeps server notices. `watchPassword()`
+removes it when `luci.setPassword` succeeds for root with a non-empty password.
+
 ### The uci cache is dropped and reloaded
 
 `flushUciCache()` drops uci's config cache, because some views read `uci.load()`'s return value as
