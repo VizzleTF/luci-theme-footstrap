@@ -256,6 +256,9 @@ The pin keeps the page laid out under the bar from moving while the classes are 
 While a tick refills a container, `holdFloor()` holds it at its last height. A layout taken
 mid-refill then cannot clamp the offset into a shorter document.
 
+A box holding an image that has not loaded yet keeps its old floor and is measured on the image's
+`load` or `error`. Firefox gives a freshly created `<img>` no height until then, cached or not.
+
 | Browser | Who moves the offset |
 |---|---|
 | anchors scrolling itself (`CSS.supports('overflow-anchor', 'auto')`: Chrome 56+, Firefox 66+, Safari and iOS 27+) | the browser. The observer takes no reference |

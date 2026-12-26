@@ -274,6 +274,7 @@ The rows for #3, #4, #5 and #8 come from the issue reports.
 | openwrt/luci#9028 | any text field, with a monospace font of DejaVu Sans Mono (Linux without JetBrains Mono), Chromium at 80, 90 and 100% zoom | `aaa_bbb` shows its underscore; the field is as tall as before |
 | openwrt/luci#8989 | `admin/system/admin` on a router with no root password | the "No password set!" notice goes as soon as the password is saved |
 | #111 | a `<select>` with `<optgroup>`; a `RichListValue`; a `ListValue` with the radio widget | group headings show, take no click and are stepped over by the arrow keys; help text and captions are sans |
+| #91 | `admin/dashboard` on 24.10 in Firefox at 390px, scrolled to the very bottom | wait out two refreshes: the page does not move up |
 | #17 | the release assets, not a page | `manifest.txt` and `manifest.txt.sig` are present; `latest/download/manifest.txt` serves that file; `usign -V` passes with `release.pub`; `awk '$1=="pkg"'` yields one line per format; no install or update path touches `api.github.com` |
 
 The #17 row guards installs as well as readers. A router the feed cannot serve is installed from the
