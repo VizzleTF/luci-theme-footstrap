@@ -324,6 +324,13 @@
 		min-height: var(--fs-ctl-h);
 		box-shadow: none;
 	}
+	/* no fixed height on a text field: Chromium drops an input's line-height once its height is fixed and
+	 * taller, then clips the text at the font's own descent, where DejaVu Sans Mono (Linux's `monospace`)
+	 * draws the underscore — 24% of its ink left at 90% zoom (openwrt/luci#9028). min-height above sizes it */
+	input:is([type="text"], [type="password"], [type="number"], [type="email"], [type="url"], [type="search"], [type="tel"]) {
+		height: auto;
+		line-height: var(--fs-leading-tight);
+	}
 	/* max-width:100% beside the fixed 210px: a textarea's intrinsic width comes from `cols` (default 20), which put two textareas 19px outside their card at 300px before this */
 	textarea { min-height: 5.25rem; line-height: var(--fs-leading); width: 13.125rem; max-width: 100%; font-size: var(--fs-type-field); }
 	/* a square native scrollbar is not clipped by a rounded corner; self-rounded thumb + transparent track fixes it. no scrollbar-width/-color: either switches Chromium to the square standard bar */
@@ -451,7 +458,7 @@
 	.cbi-dynlist > .add-item > .cbi-input-text {
 		flex: 1 1 auto; min-width: 0; width: auto;
 		border: 0; background: transparent;
-		box-shadow: none; min-height: var(--fs-ctl-h-sm); border-radius: 0;
+		box-shadow: none; min-height: var(--fs-control-h); padding-block: var(--fs-space-1); border-radius: 0;
 	}
 	/* UIDynamicList drop indicator (ui.js puts .drag-over on the dragenter target): (0,4,0) out-ranks the border
 	 * shorthands above and in 55-buttons; [draggable] (ui.js sets it on every .item) lifts the item past .item:focus (0,3,0) */

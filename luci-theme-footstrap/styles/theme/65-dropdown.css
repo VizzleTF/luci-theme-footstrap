@@ -297,9 +297,7 @@
 		opacity: 1;	/* over ui.js's [unselectable] row: .7 on --fs-dim is under AA */
 		pointer-events: none;
 	}
-	.cbi-dropdown > ul.dropdown > li.group-item {
-		padding-left: 20px;
-	}
+	.cbi-dropdown > ul.dropdown > li.group-item { padding-inline-start: var(--fs-space-5); }
 
 	.cbi-section-table .td .cbi-dropdown:not(.btn):not(.cbi-button),
 	.cbi-section-table .td .cbi-input-select,

@@ -16,6 +16,8 @@
 
 - **The dropdown under a list of values is as wide as the list.** In a list with predefined choices it was 210px wide under 440px rows.
 
+- **Text fields show the underscore on Linux again ([openwrt/luci#9028](https://github.com/openwrt/luci/issues/9028)).** Where the monospace font is DejaVu Sans Mono, Chromium cut the bottom of the line off, so at 80–90% zoom `aaa_bbb` read as `aaa bbb`. The fields keep their size.
+
 ## [0.14.23] — 2026-12-20
 
 ### Changed
