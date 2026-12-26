@@ -58,6 +58,13 @@ const SHRINKS = '.cbi-section > div, .table, .Dashboard > div';
 
 const FLOORED = '[data-fs-floor]';
 
+/* An <img> a tick has just created is still 0px tall in Firefox when the observer runs, even from the
+ * cache, and a floor taken then is short by it: luci-mod-dashboard's second box lost 35px on every poll
+ * at 390px, and a reader at the bottom was clamped up by as much. Such a box keeps its old floor until
+ * the image has loaded. */
+const loadingImage = (box) => [...box.querySelectorAll('img')].some((i) => !i.complete && i.loading !== 'lazy');
+let _floorAwaitsImage = false;
+
 /* One floor per container, cleared and re-measured in one batched pass: not while the reader
  * scrolls, and not on a table box — `min-height` is undefined there (CSS 2.1 §10.7) and a 313px
  * floor still collapsed to 30px on WebKit. The clear is what keeps the answer honest. */
@@ -85,6 +92,9 @@ function holdFloor(records) {
 			return false;
 		});
 	}
+	const ready = dirty.filter((box) => !loadingImage(box));
+	if (ready.length < dirty.length) _floorAwaitsImage = true;
+	dirty = ready;
 	if (!dirty.length) return;
 
 	const page = scroller() || document.documentElement;
@@ -242,6 +252,15 @@ function frame(fn) {
 	};
 }
 const schedule = frame(run);
+
+const floorAfterImage = frame(() => {
+	_floorAwaitsImage = false;
+	holdFloor();
+	rememberRest();
+});
+function onImage(ev) {
+	if (_floorAwaitsImage && ev.target.tagName === 'IMG') floorAfterImage();
+}
 
 /* Width only: iOS resizes the viewport height as the URL bar slides away, and twenty height-only
  * steps rewrote 1054 class attributes. */
@@ -437,6 +456,7 @@ function observeContent() {
 	});
 	for (const host of hosts) {
 		_mo.observe(host, { childList: true, subtree: true });
+		for (const name of [ 'load', 'error' ]) host.addEventListener(name, onImage, true);
 		watch(host);
 	}
 	const _moFlag = new MutationObserver(() => run());

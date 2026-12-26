@@ -18,6 +18,8 @@
 
 - **Text fields show the underscore on Linux again ([openwrt/luci#9028](https://github.com/openwrt/luci/issues/9028)).** Where the monospace font is DejaVu Sans Mono, Chromium cut the bottom of the line off, so at 80–90% zoom `aaa_bbb` read as `aaa bbb`. The fields keep their size.
 
+- **Firefox no longer moves you up by 35px at the bottom of the dashboard.** On a phone-wide window on OpenWrt 24.10, the first refresh of luci-mod-dashboard shortened the page for a moment, because its icons had no height yet when the theme measured the box, and Firefox pulled the page up. The box is now measured once its icons have loaded.
+
 ## [0.14.23] — 2026-12-20
 
 ### Changed
