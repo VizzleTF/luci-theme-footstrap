@@ -288,6 +288,8 @@
 	.cbi-dynlist > .add-item:has(> .cbi-dropdown) {
 		background: none; border: 0; overflow: visible; box-shadow: none;
 	}
+	/* as wide as the rows above it: the form dropdown's own 13.125rem/25rem box is not a list row's */
+	.cbi-dynlist > .add-item > .cbi-dropdown:not(.btn):not(.cbi-button) { width: 100%; max-width: none; }
 
 	/* Native <select> optgroups restored by fs-select.js after ui.Dropdown flattens them. */
 	.cbi-dropdown[open] > ul.dropdown > li.group-title {
