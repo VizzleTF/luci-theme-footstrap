@@ -161,7 +161,8 @@ The mutants:
 - the correction a frame late;
 - no correction;
 - no floor;
-- no deferred floor.
+- no deferred floor;
+- no floor on luci-mod-dashboard's boxes (`.Dashboard > div`).
 
 | anchor-mutants exit code | Meaning |
 |---|---|
