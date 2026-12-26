@@ -163,6 +163,21 @@ function watchSession() {
 		});
 }
 
+/* ---- the "No password set!" notice goes once a password is set ----
+ * header.ut prints it per document, and a client navigation keeps the document. */
+function watchPassword() {
+	if (rpc && typeof rpc.addInterceptor === 'function')
+		rpc.addInterceptor((msg, r) => {
+			try {
+				if (!r || r.object !== 'luci' || r.method !== 'setPassword') return;
+				if (r.params?.username !== 'root' || !r.params.password) return;
+				if (msg?.result?.[1]?.result !== true) return;
+				document.getElementById('fs-no-password')?.remove();
+			}
+			catch (e) { /* see watchSession(): a throw rejects the caller's request */ }
+		});
+}
+
 /* ---- throw an element away the way luci-base does ----
  * Only `dom.content()` deletes a `dom.registry` entry; a plain `remove()` keeps the element
  * reachable (83 entries after lap one and after lap three). The node itself is never reaped, so it
@@ -852,6 +867,7 @@ document.addEventListener('poll-stop', () => {
 });
 
 watchSession();
+watchPassword();
 watchMenuFlush();
 
 const _navCbs = [];

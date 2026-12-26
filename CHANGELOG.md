@@ -8,6 +8,8 @@
 
 - **A page you leave while it is still refreshing opens nothing over the next one ([#110](https://github.com/VizzleTF/luci-theme-footstrap/issues/110)).** With luci-app-attendedsysupgrade installed, going from Overview to another page sometimes opened "Check online for firmware upgrades", although the preference was saved. The theme dropped LuCI's config cache while Overview was still loading or refreshing, so the check found no preference. The next page now waits for that refresh to end, and opens with a full load if it takes more than 2 seconds.
 
+- **The "No password set!" notice disappears as soon as you set a password.** It stayed on System → Administration beside "The system password has been successfully changed", and on every page opened after it, until a reload.
+
 ## [0.14.23] — 2026-12-20
 
 ### Changed
