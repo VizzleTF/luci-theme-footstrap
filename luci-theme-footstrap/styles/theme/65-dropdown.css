@@ -180,9 +180,10 @@
 		/* a grid step, not calc(--fs-type * --fs-leading) (19.5px) — a half-pixel box edge is what the scale exists to stop */
 		min-height: var(--fs-space-5);
 	}
-	/* a MULTI-select wraps items in <form><label>…</label>, which theme/60-inputs.css's `.cbi-value-field *` would hand mono — inherit keeps it the row's sans, a LABEL not a value */
-	.cbi-dropdown > ul > li > form,
-	.cbi-dropdown > ul > li label { font-family: inherit; }
+	/* whatever markup an item wraps its text in (a MULTI-select's <form><label>, RichListValue's title and
+	 * help), theme/60-inputs.css's `.cbi-value-field *` would hand mono — inherit keeps it the row's sans,
+	 * a LABEL not a value; the create-item field holds a value */
+	.cbi-dropdown > ul > li :not(input) { font-family: inherit; }
 	.cbi-dropdown:not(.btn):not(.cbi-button) > ul > li[display]:not([display="0"]) { border-inline-start: 0; }
 	/* same ink base/30-forms.css gives `placeholder`; repeats the row rule's two selectors rather
 	 * than a shorter form, which LOSES to the row's own color and rendered in the value's ink. */
@@ -289,8 +290,9 @@
 	}
 
 	/* Native <select> optgroups restored by fs-select.js after ui.Dropdown flattens them. */
-	.cbi-dropdown > ul.dropdown > li.group-title {
-		font-weight: bold;
+	.cbi-dropdown[open] > ul.dropdown > li.group-title {
+		color: var(--fs-dim); font-weight: var(--fs-weight-bold);
+		opacity: 1;	/* over ui.js's [unselectable] row: .7 on --fs-dim is under AA */
 		pointer-events: none;
 	}
 	.cbi-dropdown > ul.dropdown > li.group-item {
