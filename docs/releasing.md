@@ -248,7 +248,7 @@ numbers come from comments in the code. Any other path in the Check A list: chec
 
 | Path in the diff | Rows |
 |---|---|
-| `styles/` | the visual rows: #1, #5, #7, #9, #10, #11, #108, openwrt/luci#9028 (`styles/` comments cite #5, #7, #9, #10) |
+| `styles/` | the visual rows: #1, #5, #7, #9, #10, #11, #108, ksmbd, openwrt/luci#9028 (`styles/` comments cite #5, #7, #9, #10) |
 | `fs-select.js` | #2, #111, any `<select>`; #108 |
 | `fs-fit.js` | #1 (the stacked table), #41/#75 (the `min-height` floors), scroll creep |
 | `menu-footstrap.js`, `*.ut`, `fs-sheets.js` | every row |
@@ -270,6 +270,7 @@ The rows for #3, #4, #5 and #8 come from the issue reports.
 | #5 | `admin/system/attendedsysupgrade/configuration`; `admin/status/overview` (port and network cards, client list) | the "Address" field is wide enough for a URL; the cards match the README screenshots; a MAC address stays on one line |
 | #8 | OpenClash (`luci-app-openclash`, in `owlab.yaml`'s third-party apps) | the theme's styles apply on the OpenClash page |
 | #108 | DAWN → Network Overview (`luci-app-dawn`, not on the stands; without radios `get_network` is empty, so mock it) at 1291px with the sidebar | HT and VHT in the Clients table break between words, not letters; the outer table scrolls inside its frame |
+| ksmbd | `admin/services/ksmbd`, the Users tab (`luci-app-ksmbd` with openwrt/luci#9379, at least one user) | the users table fills the section, no column breaks at letters |
 | #110 | `admin/status/overview` with `luci-app-attendedsysupgrade` and its preference saved, on a throttled connection | click Network → Wireless while Overview fills, and again inside a poll tick: no "Check online for firmware upgrades" dialog on the next page |
 | openwrt/luci#9028 | any text field, with a monospace font of DejaVu Sans Mono (Linux without JetBrains Mono), Chromium at 80, 90 and 100% zoom | `aaa_bbb` shows its underscore; the field is as tall as before |
 | openwrt/luci#8989 | `admin/system/admin` on a router with no root password | the "No password set!" notice goes as soon as the password is saved |

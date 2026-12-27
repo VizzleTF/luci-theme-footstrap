@@ -1,3 +1,9 @@
+## [Unreleased]
+
+### Fixed
+
+- **The Users tab of luci-app-ksmbd shows its table again.** The table was 0px wide, with one letter per line, because the app puts a second form inside an option and the theme let that form shrink to nothing. It now fills the section.
+
 ## [0.14.24] — 2026-12-26
 
 ### Fixed
