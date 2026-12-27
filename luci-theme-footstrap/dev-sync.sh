@@ -4,6 +4,11 @@
 # System -> Footstrap page, not a theme entry. This registers the theme; it does NOT activate it.
 set -eu
 
+SCP_OPTS="-q"
+if scp -O 2>&1 | grep -qv 'unknown option\|illegal option'; then
+	SCP_OPTS="-qO"
+fi
+
 R="${1:-router2512}"
 N=footstrap
 D="$(cd "$(dirname "$0")" && pwd)"
@@ -18,13 +23,13 @@ ssh "$R" "mkdir -p /usr/share/ucode/luci/template/themes/$N \
 
 # the ONE template (+ partials/). Sidebar and top bar are the same markup, morphed by
 # :root[data-layout] — there is no second theme dir to copy.
-scp -q  "$D"/ucode/template/themes/$N/*.ut      "$R":/usr/share/ucode/luci/template/themes/$N/
+scp $SCP_OPTS  "$D"/ucode/template/themes/$N/*.ut      "$R":/usr/share/ucode/luci/template/themes/$N/
 ssh "$R" "mkdir -p /usr/share/ucode/luci/template/themes/$N/partials"
-scp -q  "$D"/ucode/template/themes/$N/partials/*.ut \
+scp $SCP_OPTS  "$D"/ucode/template/themes/$N/partials/*.ut \
 	"$R":/usr/share/ucode/luci/template/themes/$N/partials/
 
 # shared static: cascade.css, the logo (SVG + PNGs), the app icon and the manifest; no wallpapers.
-scp -qr "$D"/htdocs/luci-static/$N/* "$R":/www/luci-static/$N/
+scp ${SCP_OPTS}r "$D"/htdocs/luci-static/$N/* "$R":/www/luci-static/$N/
 # scp carries a worktree's 0600 across, and uhttpd answers 403 on a file that is not world-readable
 ssh "$R" "chmod -R u=rwX,go=rX /www/luci-static/$N /usr/share/ucode/luci/template/themes/$N"
 
@@ -59,7 +64,7 @@ if command -v po2lmo >/dev/null 2>&1; then
 		[ -e "$po" ] || continue
 		lang="$(basename "$(dirname "$po")")"
 		po2lmo "$po" "/tmp/footstrap.$lang.lmo"
-		scp -q "/tmp/footstrap.$lang.lmo" "$R":/usr/lib/lua/luci/i18n/
+		scp $SCP_OPTS "/tmp/footstrap.$lang.lmo" "$R":/usr/lib/lua/luci/i18n/
 		rm -f "/tmp/footstrap.$lang.lmo"
 	done
 else
@@ -81,7 +86,7 @@ tar -C "$D/root" --mode=u=rwX,go=rX --exclude=etc/uci-defaults --exclude=etc/con
 for _f in "$D"/root/etc/config/*; do
 	[ -f "$_f" ] || continue
 	_b=$(basename "$_f")
-	scp -q "$_f" "$R":"/tmp/.fs-conf-$_b"
+	scp $SCP_OPTS "$_f" "$R":"/tmp/.fs-conf-$_b"
 	ssh "$R" "[ -f /etc/config/$_b ] || { mv /tmp/.fs-conf-$_b /etc/config/$_b; \
 		echo '  installed /etc/config/$_b (was absent)'; }; rm -f /tmp/.fs-conf-$_b"
 done
@@ -108,7 +113,7 @@ rm -f /www/luci-static/resources/view/status/include/05_footstrap_overview_layou
 # Register by running the package's own uci-defaults script — the single source of truth
 # (ONE entry, luci.themes.Footstrap; layout, mode and palette are client-side toggles).
 # PKG_UPGRADE=1 forces its upgrade branch, so the dev router's active theme is left alone.
-scp -q "$D"/root/etc/uci-defaults/30_luci-theme-footstrap "$R":/tmp/30_luci-theme-footstrap
+scp $SCP_OPTS "$D"/root/etc/uci-defaults/30_luci-theme-footstrap "$R":/tmp/30_luci-theme-footstrap
 ssh "$R" "PKG_UPGRADE=1 sh /tmp/30_luci-theme-footstrap; rm -f /tmp/30_luci-theme-footstrap"
 
 
