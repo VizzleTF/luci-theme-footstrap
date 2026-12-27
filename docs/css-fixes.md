@@ -287,6 +287,18 @@ sets an input's size, so the theme's generic field box outranks nothing it shoul
 Without it a label with few break points (often a translated one) renders at its min-content and
 clips the section.
 
+### Forms: a map nested in an option row needs a width
+
+luci-app-ksmbd renders a second `form.JSONMap` inside an option with no title. LuCI gives an untitled
+option no `.cbi-value-field`, so the app's bare `<div>` is a flex item of `.cbi-value` and shrinks to
+fit its content.
+
+`.cbi-map` is `container-type: inline-size` (`theme/45-misc.css`), so its intrinsic width is 0. The
+users table came out 0px wide and 1910px tall, one letter a line, against 410px under bootstrap.
+
+`.cbi-value > :has(> .cbi-map)` in `base/30-forms.css` gives that `<div>` the row's width. A titled
+option is not affected: its `.cbi-value-field` is `flex: 1`, and a flex basis beats `width`.
+
 ### Tables: overflow-wrap follows the tier, not the file
 
 `base/40-tables.css` sets `anywhere` on values and `break-word` on headers and the first column.

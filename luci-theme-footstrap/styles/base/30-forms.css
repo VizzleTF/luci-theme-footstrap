@@ -45,8 +45,11 @@
 		min-width: 0;
 	}
 
+	/* the third: a box around a nested map (luci-app-ksmbd's Users). `.cbi-map` is an inline-size
+	 * container, so its content gives a shrink-to-fit flex item no width: the table was 0px wide */
 	.cbi-value > .cbi-section,
-	.cbi-value > .cbi-tblsection {
+	.cbi-value > .cbi-tblsection,
+	.cbi-value > :has(> .cbi-map) {
 		width: 100%;
 	}
 
