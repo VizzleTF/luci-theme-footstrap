@@ -203,6 +203,18 @@
 	/* remove double card when a section nests a table-only include */
 	.cbi-section .cbi-section { border: 0; box-shadow: none; padding: 0; margin: 0; background: transparent; }
 
+	/* remove double card when a section nests a JSONMap / GridSection (e.g. ksmbd Users tab) */
+	.cbi-section .cbi-map > .cbi-section-node {
+		border: 0;
+		box-shadow: none;
+		background: transparent;
+		border-radius: 0;
+	}
+	/* keep DummyValue cells in a GridSection from collapsing to 1ch under overflow-wrap: anywhere */
+	.table.cbi-section-table .td[data-widget="CBI.DummyValue"] {
+		overflow-wrap: break-word;
+	}
+
 	/* generic links/labels inside cards; the MAC badge keeps base's flat 4px, square against the card corners (issue #5.4) */
 	.cbi-section .ifacebox, .cbi-section .zonebadge,
 	.network-status-table .ifacebox-body .ifacebadge { border-radius: var(--fs-radius); }
