@@ -35,6 +35,12 @@
 		min-width: 0; /* else a nested table or one long value pushes the row out of the card */
 	}
 
+	.cbi-value:not(:has(> .cbi-value-title)) > div {
+		flex: 1 1 100%;
+		min-width: 0;
+		margin-inline-start: 0;
+	}
+
 	/* size + ink: theme/60-inputs.css (.cbi-value-title) — absorbed. Left: label column geometry. */
 	.cbi-value label.cbi-value-title {
 		padding-top: var(--fs-space-1); /* lands the label's first baseline on the field's */
