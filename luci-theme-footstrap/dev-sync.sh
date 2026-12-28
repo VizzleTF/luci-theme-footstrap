@@ -4,8 +4,9 @@
 # System -> Footstrap page, not a theme entry. This registers the theme; it does NOT activate it.
 set -eu
 
+# dropbear has no sftp-server, which scp 9+ expects; scp before 8.7 has no -O
 SCP_OPTS="-q"
-if scp -O 2>&1 | grep -qv 'unknown option\|illegal option'; then
+if ! scp -O 2>&1 | grep -q 'unknown option\|illegal option'; then
 	SCP_OPTS="-qO"
 fi
 
