@@ -1,4 +1,4 @@
-## [Unreleased]
+## [0.14.25] — 2026-12-28
 
 ### Добавлено
 
@@ -4898,6 +4898,7 @@
   вложенный `calc()`, что ломало вёрстку напрочь. Минификация JS вернулась в 0.7.12, когда
   безопасность jsmin подтвердил гейт эквивалентности токенов.
 
+[0.14.25]: https://github.com/VizzleTF/luci-theme-footstrap/compare/v0.14.24...v0.14.25
 [0.14.24]: https://github.com/VizzleTF/luci-theme-footstrap/compare/v0.14.23...v0.14.24
 [0.14.23]: https://github.com/VizzleTF/luci-theme-footstrap/compare/v0.14.22...v0.14.23
 [0.14.22]: https://github.com/VizzleTF/luci-theme-footstrap/compare/v0.14.21...v0.14.22
