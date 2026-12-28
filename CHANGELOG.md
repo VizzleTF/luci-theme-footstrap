@@ -1,5 +1,9 @@
 ## [Unreleased]
 
+### Added
+
+- **The theme speaks Simplified Chinese.** The translation ships as `luci-i18n-footstrap-zh-cn`. On OpenWrt 25.12 it installs itself where LuCI is already in Chinese; on 24.10 `install.sh` fetches it.
+
 ### Fixed
 
 - **The Users tab of luci-app-ksmbd shows its table again.** The table was 0px wide, with one letter per line, because the app puts a second form inside an option and the theme let that form shrink to nothing. It now fills the section.

@@ -1,0 +1,670 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: zh_Hans\n"
+"MIME-Version: 1.0\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: htdocs/luci-static/resources/view/footstrap/appearance.js:329
+msgctxt "footstrap"
+msgid "Accent"
+msgstr "强调色"
+
+#: htdocs/luci-static/resources/view/footstrap/appearance.js:490
+msgctxt "footstrap"
+msgid "Acrylic"
+msgstr "亚克力"
+
+#: htdocs/luci-static/resources/view/footstrap/appearance.js:407
+msgctxt "footstrap"
+msgid "As in file"
+msgstr "与文件一致"
+
+#: ucode/template/themes/footstrap/sysauth.ut:69
+msgid "Authorization Required"
+msgstr "需要授权"
+
+#: htdocs/luci-static/resources/view/footstrap/appearance.js:312
+msgctxt "footstrap"
+msgid "Auto"
+msgstr "自动"
+
+#: htdocs/luci-static/resources/view/footstrap/appearance.js:345
+msgctxt "footstrap"
+msgid "Auto-collapse"
+msgstr "自动收起"
+
+#: htdocs/luci-static/resources/view/footstrap/appearance.js:496
+msgctxt "footstrap"
+msgid "Background"
+msgstr "背景"
+
+#: htdocs/luci-static/resources/view/footstrap/appearance.js:123
+msgctxt "footstrap"
+msgid "Barely visible %s"
+msgstr "%s几乎不可见"
+
+#: htdocs/luci-static/resources/view/footstrap/appearance.js:492
+msgctxt "footstrap"
+msgid "Blur"
+msgstr "模糊"
+
+#: htdocs/luci-static/resources/view/footstrap/appearance.js:536
+msgctxt "footstrap"
+msgid "Borders"
+msgstr "边框"
+
+#: htdocs/luci-static/resources/fs-overview.js:25
+msgid "Buffered"
+msgstr "已缓冲"
+
+#: htdocs/luci-static/resources/fs-overview.js:25
+msgid "Cached"
+msgstr "已缓存"
+
+#: htdocs/luci-static/resources/view/footstrap/appearance.js:481
+msgctxt "footstrap"
+msgid "Card opacity"
+msgstr "卡片不透明度"
+
+#: htdocs/luci-static/resources/view/footstrap/appearance.js:533
+msgctxt "footstrap"
+msgid "Cards"
+msgstr "卡片"
+
+#: htdocs/luci-static/resources/view/footstrap/appearance.js:393
+msgctxt "footstrap"
+msgid "Choose SVG"
+msgstr "选择 SVG"
+
+#: htdocs/luci-static/resources/view/footstrap/appearance.js:386
+msgctxt "footstrap"
+msgid "Choose image"
+msgstr "选择图片"
+
+#: htdocs/luci-static/resources/fs-assets.js:18
+msgctxt "footstrap"
+msgid ""
+"Cleaned before upload: removed %d unsafe element(s) and %d external "
+"reference(s)."
+msgstr "上传前已清理：移除了 %d 个不安全元素和 %d 个外部引用。"
+
+#: htdocs/luci-static/resources/fs-chrome.js:548
+#: ucode/template/themes/footstrap/header.ut:117
+msgid "Collapse menu"
+msgstr "折叠菜单"
+
+#: htdocs/luci-static/resources/view/footstrap/appearance.js:310
+msgctxt "footstrap"
+msgid "Colour scheme"
+msgstr "配色方案"
+
+#: htdocs/luci-static/resources/view/footstrap/appearance.js:405
+#: htdocs/luci-static/resources/view/footstrap/appearance.js:657
+msgctxt "footstrap"
+msgid "Colours"
+msgstr "颜色"
+
+#: htdocs/luci-static/resources/view/footstrap/appearance.js:500
+msgctxt "footstrap"
+msgid "Colours the page so you can tell routers apart."
+msgstr "为页面上色，方便区分不同的路由器。"
+
+#: htdocs/luci-static/resources/view/footstrap/appearance.js:356
+msgctxt "footstrap"
+msgid "Compact"
+msgstr "紧凑"
+
+#: htdocs/luci-static/resources/view/footstrap/appearance.js:608
+msgctxt "footstrap"
+msgid "Confirm reset"
+msgstr "确认重置"
+
+#: htdocs/luci-static/resources/view/footstrap/appearance.js:369
+msgctxt "footstrap"
+msgid "Content width"
+msgstr "内容宽度"
+
+#: htdocs/luci-static/resources/view/footstrap/appearance.js:129
+msgctxt "footstrap"
+msgid "Contrast %s:1 (WCAG AA wants %s:1 here)"
+msgstr "对比度 %s:1（WCAG AA 要求此处达到 %s:1）"
+
+#: htdocs/luci-static/resources/view/footstrap/appearance.js:534
+msgctxt "footstrap"
+msgid "Controls"
+msgstr "控件"
+
+#: htdocs/luci-static/resources/fs-assets.js:14
+msgctxt "footstrap"
+msgid "Could not process the image."
+msgstr "无法处理该图片。"
+
+#: htdocs/luci-static/resources/view/footstrap/appearance.js:582
+msgctxt "footstrap"
+msgid "Could not save to the router. Reload the page and try again."
+msgstr "无法保存到路由器。请重新加载页面后再试。"
+
+#: htdocs/luci-static/resources/view/footstrap/appearance.js:528
+msgctxt "footstrap"
+msgid "Danger"
+msgstr "危险"
+
+#: htdocs/luci-static/resources/view/footstrap/appearance.js:314
+msgctxt "footstrap"
+msgid "Dark"
+msgstr "深色"
+
+#: htdocs/luci-static/resources/view/footstrap/appearance.js:355
+msgctxt "footstrap"
+msgid "Density"
+msgstr "密度"
+
+#: htdocs/luci-static/resources/view/footstrap/appearance.js:415
+msgctxt "footstrap"
+msgid "Dim"
+msgstr "暗化"
+
+#: htdocs/luci-static/resources/fs-chrome.js:548
+msgid "Expand menu"
+msgstr "展开菜单"
+
+#: htdocs/luci-static/resources/view/footstrap/appearance.js:412
+#: htdocs/luci-static/resources/view/footstrap/appearance.js:513
+msgctxt "footstrap"
+msgid "File"
+msgstr "文件"
+
+#: htdocs/luci-static/resources/view/footstrap/appearance.js:488
+msgctxt "footstrap"
+msgid "Flat"
+msgstr "扁平"
+
+#: root/usr/share/luci/menu.d/luci-theme-footstrap.json:3
+msgid "Footstrap"
+msgstr "Footstrap"
+
+#: htdocs/luci-static/resources/view/footstrap/appearance.js:186
+msgctxt "footstrap"
+msgid "Footstrap needs OpenWrt 24.10.3 or newer."
+msgstr "Footstrap 需要 OpenWrt 24.10.3 或更新版本。"
+
+#: htdocs/luci-static/resources/view/footstrap/appearance.js:636
+msgctxt "footstrap"
+msgid ""
+"Footstrap theme settings apply at once and are stored permanently in this "
+"browser."
+msgstr "Footstrap 主题设置会立即生效，并永久保存在此浏览器中。"
+
+#: root/usr/share/rpcd/acl.d/luci-theme-footstrap.json:3
+msgid ""
+"Footstrap theme settings saved to the router, the login background and "
+"pattern uploads, and the Footstrap settings page"
+msgstr "保存到路由器端的 Footstrap 主题设置、登录背景和图案上传、Footstrap 设置页"
+
+#: htdocs/luci-static/resources/view/footstrap/appearance.js:489
+msgctxt "footstrap"
+msgid "Frosted"
+msgstr "磨砂"
+
+#: ucode/template/themes/footstrap/header.ut:205
+msgid "Go to firmware upgrade..."
+msgstr "转到固件升级…"
+
+#: ucode/template/themes/footstrap/header.ut:196
+msgid "Go to password configuration..."
+msgstr "转到密码配置…"
+
+#: htdocs/luci-static/resources/view/footstrap/appearance.js:526
+msgctxt "footstrap"
+msgid "Good"
+msgstr "良好"
+
+#: htdocs/luci-static/resources/view/footstrap/appearance.js:125
+msgctxt "footstrap"
+msgid "Hard to read %s — large text only"
+msgstr "%s难以辨认——仅适用于大字号文本"
+
+#: htdocs/luci-static/resources/view/footstrap/appearance.js:334
+msgctxt "footstrap"
+msgid "Interface"
+msgstr "界面"
+
+#: ucode/template/themes/footstrap/sysauth.ut:53
+msgid "Invalid username and/or password! Please try again."
+msgstr "无效的用户名或密码！请重试。"
+
+#: ucode/template/themes/footstrap/header.ut:211
+msgid "JavaScript required!"
+msgstr "需要 JavaScript！"
+
+#: htdocs/luci-static/resources/view/footstrap/appearance.js:344
+msgctxt "footstrap"
+msgid "Keep open"
+msgstr "保持展开"
+
+#: htdocs/luci-static/resources/view/footstrap/appearance.js:358
+msgctxt "footstrap"
+msgid "Large"
+msgstr "宽松"
+
+#: htdocs/luci-static/resources/view/footstrap/appearance.js:335
+#: htdocs/luci-static/resources/view/footstrap/appearance.js:629
+msgctxt "footstrap"
+msgid "Layout"
+msgstr "布局"
+
+#: htdocs/luci-static/resources/view/footstrap/appearance.js:313
+msgctxt "footstrap"
+msgid "Light"
+msgstr "浅色"
+
+#: ucode/template/themes/footstrap/sysauth.ut:129
+msgid "Log in"
+msgstr "登录"
+
+#: ucode/template/themes/footstrap/header.ut:151
+#: ucode/template/themes/footstrap/header.ut:158
+msgid "Log out"
+msgstr "退出"
+
+#: ucode/template/themes/footstrap/footer.ut:24
+msgid "Lua compatibility mode active"
+msgstr "Lua 兼容模式激活"
+
+#: htdocs/luci-static/resources/view/footstrap/appearance.js:487
+msgctxt "footstrap"
+msgid "Material"
+msgstr "质感"
+
+#: htdocs/luci-static/resources/fs-overview.js:16
+msgid "Memory"
+msgstr "内存"
+
+#: ucode/template/themes/footstrap/header.ut:99
+#: ucode/template/themes/footstrap/header.ut:125
+msgid "Menu"
+msgstr "菜单"
+
+#: htdocs/luci-static/resources/view/footstrap/appearance.js:485
+msgctxt "footstrap"
+msgid "Menu opacity"
+msgstr "菜单不透明度"
+
+#: htdocs/luci-static/resources/view/footstrap/appearance.js:311
+msgctxt "footstrap"
+msgid "Mode"
+msgstr "模式"
+
+#: ucode/template/themes/footstrap/header.ut:203
+msgid ""
+"No changes to settings will be stored and are lost after rebooting. This "
+"mode should only be used to install a firmware upgrade"
+msgstr "不会存储对设置的任何更改，更改会在重新启动后丢失。 此模式应仅用于安装固件升级"
+
+#: htdocs/luci-static/resources/fs-search.js:219
+msgctxt "footstrap"
+msgid "No pages found"
+msgstr "未找到页面"
+
+#: ucode/template/themes/footstrap/header.ut:193
+msgid "No password set!"
+msgstr "未设置密码！"
+
+#: htdocs/luci-static/resources/view/footstrap/appearance.js:357
+msgctxt "footstrap"
+msgid "Normal"
+msgstr "标准"
+
+#: htdocs/luci-static/resources/view/footstrap/appearance.js:511
+msgctxt "footstrap"
+msgid "Off"
+msgstr "关闭"
+
+#: htdocs/luci-static/resources/view/footstrap/appearance.js:352
+msgctxt "footstrap"
+msgid "On click"
+msgstr "点击时"
+
+#: htdocs/luci-static/resources/view/footstrap/appearance.js:351
+msgctxt "footstrap"
+msgid "On hover"
+msgstr "悬停时"
+
+#: htdocs/luci-static/resources/view/footstrap/appearance.js:350
+msgctxt "footstrap"
+msgid "Open submenus"
+msgstr "展开子菜单"
+
+#: htdocs/luci-static/resources/fs-search.js:147
+msgctxt "footstrap"
+msgid "Pages"
+msgstr "页面"
+
+#: htdocs/luci-static/resources/view/footstrap/appearance.js:94
+#: htdocs/luci-static/resources/view/footstrap/appearance.js:317
+msgctxt "footstrap"
+msgid "Palette"
+msgstr "调色板"
+
+#: ucode/template/themes/footstrap/sysauth.ut:78
+msgid "Password"
+msgstr "密码"
+
+#: htdocs/luci-static/resources/view/footstrap/appearance.js:400
+#: htdocs/luci-static/resources/view/footstrap/appearance.js:512
+msgctxt "footstrap"
+msgid "Pattern"
+msgstr "图案"
+
+#: htdocs/luci-static/resources/fs-assets.js:15
+msgctxt "footstrap"
+msgid "Please choose an SVG file."
+msgstr "请选择一个 SVG 文件。"
+
+#: htdocs/luci-static/resources/fs-assets.js:278
+msgctxt "footstrap"
+msgid "Please choose an image file."
+msgstr "请选择一个图片文件。"
+
+#: htdocs/luci-static/resources/fs-search.js:218
+msgctxt "footstrap"
+msgid "Recently visited"
+msgstr "最近访问"
+
+#: htdocs/luci-static/resources/view/footstrap/appearance.js:381
+msgctxt "footstrap"
+msgid "Remove"
+msgstr "移除"
+
+#: htdocs/luci-static/resources/view/footstrap/appearance.js:547
+msgctxt "footstrap"
+msgid "Reset to built-in"
+msgstr "重置为内置默认"
+
+#: htdocs/luci-static/resources/view/footstrap/appearance.js:642
+msgctxt "footstrap"
+msgid "Reset to built-in — go back to the look the theme ships with."
+msgstr "重置为内置默认——恢复主题自带的默认外观。"
+
+#: htdocs/luci-static/resources/view/footstrap/appearance.js:546
+msgctxt "footstrap"
+msgid "Reset to router"
+msgstr "重置为路由器设置"
+
+#: htdocs/luci-static/resources/view/footstrap/appearance.js:641
+msgctxt "footstrap"
+msgid "Reset to router — drop this browser's changes and follow the router."
+msgstr "重置为路由器设置——放弃此浏览器的更改，改用路由器上的设置。"
+
+#: htdocs/luci-static/resources/view/footstrap/appearance.js:372
+msgctxt "footstrap"
+msgid "Rounding"
+msgstr "圆角"
+
+#: htdocs/luci-static/resources/view/footstrap/appearance.js:545
+msgctxt "footstrap"
+msgid "Save to router"
+msgstr "保存到路由器"
+
+#: htdocs/luci-static/resources/view/footstrap/appearance.js:640
+msgctxt "footstrap"
+msgid ""
+"Save to router — store this look on the router. Browsers with a look of "
+"their own keep it."
+msgstr "保存到路由器——将当前外观存储在路由器上。已有自定义外观的浏览器会保留自己的设置。"
+
+#: htdocs/luci-static/resources/view/footstrap/appearance.js:571
+msgctxt "footstrap"
+msgid "Saved to router"
+msgstr "已保存到路由器"
+
+#: htdocs/luci-static/resources/view/footstrap/appearance.js:635
+msgctxt "footstrap"
+msgid "Saving"
+msgstr "保存"
+
+#: htdocs/luci-static/resources/view/footstrap/appearance.js:403
+msgctxt "footstrap"
+msgid "Scale"
+msgstr "缩放"
+
+#: ucode/template/themes/footstrap/header.ut:142
+#: ucode/template/themes/footstrap/header.ut:144
+msgid "Search"
+msgstr "搜索"
+
+#: htdocs/luci-static/resources/fs-search.js:129
+msgctxt "footstrap"
+msgid "Search pages"
+msgstr "搜索页面"
+
+#: htdocs/luci-static/resources/fs-search.js:142
+msgctxt "footstrap"
+msgid "Search pages…"
+msgstr "搜索页面…"
+
+#: htdocs/luci-static/resources/view/footstrap/appearance.js:336
+msgctxt "footstrap"
+msgid "Sidebar"
+msgstr "侧边栏"
+
+#: htdocs/luci-static/resources/view/footstrap/appearance.js:535
+msgctxt "footstrap"
+msgid "Sidebar and bar"
+msgstr "侧边栏与顶栏"
+
+#: ucode/template/themes/footstrap/header.ut:88
+msgid "Skip to content"
+msgstr "跳到内容"
+
+#: htdocs/luci-static/resources/fs-search.js:219
+msgctxt "footstrap"
+msgid "Start typing to find a page"
+msgstr "输入关键字以查找页面"
+
+#: htdocs/luci-static/resources/fs-overview.js:16
+msgid "Storage"
+msgstr "存储"
+
+#: htdocs/luci-static/resources/view/footstrap/appearance.js:404
+msgctxt "footstrap"
+msgid "Strength"
+msgstr "强度"
+
+#: htdocs/luci-static/resources/view/footstrap/appearance.js:343
+msgctxt "footstrap"
+msgid "Submenus"
+msgstr "子菜单"
+
+#: htdocs/luci-static/resources/view/footstrap/appearance.js:531
+msgctxt "footstrap"
+msgid "Surfaces"
+msgstr "表面"
+
+#: htdocs/luci-static/resources/fs-overview.js:24
+msgid "Swap free"
+msgstr "空闲交换区"
+
+#: htdocs/luci-static/resources/fs-overview.js:16
+msgid "System"
+msgstr "系统"
+
+#: ucode/template/themes/footstrap/header.ut:202
+msgid "System running in recovery (initramfs) mode."
+msgstr "系统在恢复（initramfs）模式下运行。"
+
+#: htdocs/luci-static/resources/fs-select.js:440
+msgid "Table"
+msgstr "路由表"
+
+#: htdocs/luci-static/resources/view/footstrap/appearance.js:363
+msgctxt "footstrap"
+msgid "Text size"
+msgstr "文字大小"
+
+#: htdocs/luci-static/resources/fs-assets.js:19
+msgctxt "footstrap"
+msgid "That SVG had nothing left once the unsafe parts were removed."
+msgstr "该 SVG 在移除不安全部分后已没有任何内容。"
+
+#: htdocs/luci-static/resources/fs-assets.js:259
+msgctxt "footstrap"
+msgid "That file could not be read."
+msgstr "无法读取该文件。"
+
+#: htdocs/luci-static/resources/fs-assets.js:193
+msgctxt "footstrap"
+msgid "That file is not a readable image."
+msgstr "该文件不是可读取的图片。"
+
+#: htdocs/luci-static/resources/fs-assets.js:13
+msgctxt "footstrap"
+msgid "That file is not an SVG image."
+msgstr "该文件不是 SVG 图片。"
+
+#: htdocs/luci-static/resources/fs-assets.js:257
+msgctxt "footstrap"
+msgid "That file is too large."
+msgstr "该文件过大。"
+
+#: htdocs/luci-static/resources/fs-assets.js:280
+msgctxt "footstrap"
+msgid "That image is too large."
+msgstr "该图片过大。"
+
+#: htdocs/luci-static/resources/fs-assets.js:169
+msgctxt "footstrap"
+msgid "The router refused to delete the file (ubus status %d)."
+msgstr "路由器拒绝删除该文件（ubus 状态码 %d）。"
+
+#: htdocs/luci-static/resources/view/footstrap/appearance.js:296
+msgctxt "footstrap"
+msgid ""
+"The system asks for less transparency (on Windows: Transparency effects), so "
+"the router's opacity is not used here. Set it in this browser to turn the "
+"glass on anyway."
+msgstr "系统要求减少透明效果（Windows 上为“透明效果”设置），因此此处不采用路由器上的不透明度设置。在此浏览器中单独设置即可强制开启玻璃效果。"
+
+#: htdocs/luci-static/resources/view/footstrap/appearance.js:295
+msgctxt "footstrap"
+msgid "The system asks for more contrast, so surfaces stay solid."
+msgstr "系统要求更高对比度，因此各界面表面保持不透明。"
+
+#: htdocs/luci-static/resources/view/footstrap/appearance.js:406
+msgctxt "footstrap"
+msgid "Theme"
+msgstr "主题"
+
+#: ucode/template/themes/footstrap/header.ut:194
+msgid ""
+"There is no password set on this router. Please configure a root password to "
+"protect the web interface."
+msgstr "尚未设置密码。请设置管理员密码以保护此设备。"
+
+#: htdocs/luci-static/resources/view/footstrap/appearance.js:566
+msgctxt "footstrap"
+msgid ""
+"This browser is not storing preferences (site data is blocked), so a change "
+"here lasts until you reload. Saving to the router still works and applies to "
+"every browser."
+msgstr "此浏览器不存储偏好设置（站点数据被阻止），因此这里的更改仅在重新加载页面前有效。保存到路由器仍然可用，并会应用于所有浏览器。"
+
+#: htdocs/luci-static/resources/view/footstrap/appearance.js:631
+msgctxt "footstrap"
+msgid "This theme is not translated on this router yet."
+msgstr "此主题尚未在这台路由器上提供翻译。"
+
+#: htdocs/luci-static/resources/view/footstrap/appearance.js:498
+msgctxt "footstrap"
+msgid "Tint"
+msgstr "色调"
+
+#: htdocs/luci-static/resources/view/footstrap/appearance.js:505
+msgctxt "footstrap"
+msgid "Tint strength"
+msgstr "色调强度"
+
+#: htdocs/luci-static/resources/view/footstrap/appearance.js:126
+msgctxt "footstrap"
+msgid "Too faint to read %s"
+msgstr "%s颜色过淡，无法辨认"
+
+#: htdocs/luci-static/resources/view/footstrap/appearance.js:337
+msgctxt "footstrap"
+msgid "Top"
+msgstr "顶部"
+
+#: htdocs/luci-static/resources/fs-overview.js:24
+msgid "Total Available"
+msgstr "可用总数"
+
+#: htdocs/luci-static/resources/view/footstrap/appearance.js:480
+msgctxt "footstrap"
+msgid "Transparency"
+msgstr "透明度"
+
+#: htdocs/luci-static/resources/fs-assets.js:12
+msgctxt "footstrap"
+msgid "Upload failed."
+msgstr "上传失败。"
+
+#: htdocs/luci-static/resources/view/footstrap/appearance.js:451
+msgctxt "footstrap"
+msgid "Uploading…"
+msgstr "上传中…"
+
+#: htdocs/luci-static/resources/view/footstrap/appearance.js:279
+msgctxt "footstrap"
+msgid "Use the palette's"
+msgstr "沿用调色板的"
+
+#: ucode/template/themes/footstrap/sysauth.ut:72
+msgid "Username"
+msgstr "用户名"
+
+#: htdocs/luci-static/resources/view/footstrap/appearance.js:510
+msgctxt "footstrap"
+msgid "Wallpaper"
+msgstr "壁纸"
+
+#: htdocs/luci-static/resources/view/footstrap/appearance.js:527
+msgctxt "footstrap"
+msgid "Warning"
+msgstr "警告"
+
+#: ucode/template/themes/footstrap/header.ut:212
+msgid ""
+"You must enable JavaScript in your browser or LuCI will not work properly."
+msgstr "必须开启浏览器的 JavaScript 支持，否则 LuCI 无法正常工作。"
+
+#: htdocs/luci-static/resources/view/footstrap/appearance.js:282
+msgctxt "footstrap"
+msgid "Your own surface colours on the Colours tab override the palette."
+msgstr "你在“颜色”选项卡中自定义的表面颜色会覆盖调色板。"
+
+#: htdocs/luci-static/resources/view/footstrap/appearance.js:535
+msgctxt "footstrap"
+msgid "in the sidebar"
+msgstr "在侧边栏中"
+
+#: htdocs/luci-static/resources/view/footstrap/appearance.js:215
+msgctxt "footstrap"
+msgid "on a card"
+msgstr "在卡片上"
+
+#: htdocs/luci-static/resources/view/footstrap/appearance.js:534
+msgctxt "footstrap"
+msgid "on a control"
+msgstr "在控件上"
+
+#: htdocs/luci-static/resources/view/footstrap/appearance.js:499
+msgctxt "footstrap"
+msgid "on the canvas"
+msgstr "在画布上"
+
+#: htdocs/luci-static/resources/fs-assets.js:203
+msgctxt "footstrap"
+msgid ""
+"the uploaded file could not be removed either; it is still on the router."
+msgstr "上传的文件也无法删除；它仍留在路由器上。"

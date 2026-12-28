@@ -205,6 +205,10 @@ The owfeed release emits the same set. `tools/stage.sh` builds a staging tree pe
 `owfeed.yml` declares one package each. So `po/`, the staging trees and `owfeed.yml` must list the
 same languages.
 
+`po/zh_Hans` ships as `zh-cn`: luci.mk renames it through `LUCI_LC_ALIAS`, and LuCI looks the
+catalogue up under the alias. `lang_alias()` in `tools/stage.sh` does the same. A new regional
+language needs its alias there.
+
 Upstream, the strings are translated in luci-base. `build/mkbasepot.sh` scans `themes/` too, so
 every footstrap `msgctxt` string lands in `base.pot`. An empty `msgstr` in `footstrap.po` is
 harmless there.
