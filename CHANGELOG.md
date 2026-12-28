@@ -1,4 +1,4 @@
-## [Unreleased]
+## [0.14.25] — 2026-12-28
 
 ### Added
 
@@ -4898,6 +4898,7 @@ line, not one per tag. The individual patch releases are in the git history.
   nested `calc()`, which broke the layout outright. JS minification came back in 0.7.12,
   once jsmin was proven safe by a token-equivalence gate.
 
+[0.14.25]: https://github.com/VizzleTF/luci-theme-footstrap/compare/v0.14.24...v0.14.25
 [0.14.24]: https://github.com/VizzleTF/luci-theme-footstrap/compare/v0.14.23...v0.14.24
 [0.14.23]: https://github.com/VizzleTF/luci-theme-footstrap/compare/v0.14.22...v0.14.23
 [0.14.22]: https://github.com/VizzleTF/luci-theme-footstrap/compare/v0.14.21...v0.14.22
