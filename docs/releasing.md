@@ -192,7 +192,7 @@ This is the most fragile part of every release and the only one that fails silen
 The reader in the field is `install.sh`. On a router the feed cannot serve, it reads the signed
 `manifest.txt` and matches `$2` against the package name exactly.
 
-So a release carrying `luci-theme-footstrap` and two `luci-i18n-footstrap-<lang>` packages is
+So a release carrying `luci-theme-footstrap` and the `luci-i18n-footstrap-<lang>` packages is
 safe where #6 was not.
 
 ### Any other reader must resolve exactly one asset per format

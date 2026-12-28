@@ -64,6 +64,8 @@ if command -v po2lmo >/dev/null 2>&1; then
 	for po in "$D"/po/*/*.po; do
 		[ -e "$po" ] || continue
 		lang="$(basename "$(dirname "$po")")"
+		# luci.mk's LUCI_LC_ALIAS: LuCI looks the catalogue up as zh-cn
+		[ "$lang" = zh_Hans ] && lang=zh-cn
 		po2lmo "$po" "/tmp/footstrap.$lang.lmo"
 		scp $SCP_OPTS "/tmp/footstrap.$lang.lmo" "$R":/usr/lib/lua/luci/i18n/
 		rm -f "/tmp/footstrap.$lang.lmo"

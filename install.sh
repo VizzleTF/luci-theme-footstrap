@@ -287,7 +287,8 @@ install_language() {
 	case "$_lang" in
 		''|auto|en) return 0 ;;
 	esac
-	_lpkg="luci-i18n-footstrap-$_lang"
+	# uci spells a region with `_` (zh_cn), a package name with `-`
+	_lpkg="luci-i18n-footstrap-$(echo "$_lang" | tr _ -)"
 	# Asked for first, then installed — most have no catalogue, and letting the install fail instead
 	# prints the package manager's own diagnosis in front of a message saying nothing is wrong.
 	_in_feed=no

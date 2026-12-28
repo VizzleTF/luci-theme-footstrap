@@ -152,7 +152,16 @@ lang_name() {			# <code> -> the label LuCI shows
 	case "$1" in
 		es) echo 'Español (Spanish)' ;;
 		ru) echo 'Русский (Russian)' ;;
+		zh_Hans) echo '简体中文 (Simplified Chinese)' ;;
 		*)  echo '' ;;
+	esac
+}
+# luci.mk's LUCI_LC_ALIAS: the package, the .lmo and LuCI's own language key carry the alias, and
+# only the po/ directory keeps the Weblate code
+lang_alias() {			# <code> -> the code LuCI looks the catalogue up by
+	case "$1" in
+		zh_Hans) echo zh-cn ;;
+		*)  echo "$1" ;;
 	esac
 }
 for po in "$SRC"/po/*/; do
@@ -165,6 +174,7 @@ for po in "$SRC"/po/*/; do
 		echo "stage: po/$lang has no label in lang_name() — add LuCI's own LUCI_LANG.$lang" >&2
 		exit 1
 	}
+	lang=$(lang_alias "$lang")
 	mkdir -p "$DIST/po-$lang/$lang" "$DIST/i18n-$lang/etc/uci-defaults"
 	cp "$po"*.po "$DIST/po-$lang/$lang/"
 	printf "uci set luci.languages.%s='%s'; uci commit luci\n" \
