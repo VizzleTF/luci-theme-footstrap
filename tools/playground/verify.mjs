@@ -3,7 +3,7 @@
  * every recorded page. Fails a page on a `pageerror`, a non-empty `window.__pgMiss` (replay.js's
  * own miss log), any 404, or a `#view` that never replaces its Loading spinner or renders empty.
  * Also proves the ONE client navigation (overview -> footstrap, `docs/spa-router.md`) does not fall
- * back to a full load, that an Appearance change both takes effect and survives a reload, and that
+ * back to a full load, that an app's own stylesheet outlives it, that an Appearance change both takes effect and survives a reload, and that
  * the login gate (`replay.js`) sends an unauthenticated visit to the login form, accepts any
  * credentials, and `.fs-logout` sends the reader back.
  *
@@ -168,6 +168,58 @@ async function checkSpaNav(context, serverBase, fail) {
 	await page.close();
 }
 
+/* A `<link>` one page adds and another counts on (AmneziaWG: the interface editor adds it, the
+ * status page skips it when it is there). A sheet that styles only the app's own classes stays on
+ * after a client navigation; one that styles stock widgets stays off the next page. */
+async function checkSharedSheet(context, serverBase, fail) {
+	const page = await context.newPage();
+	let loads = 0;
+	page.on('load', () => { loads += 1; });
+	const css = { harmless: '.pg-shared { display: grid }', invasive: '.cbi-map { outline: 7px solid red }' };
+	for (const [ name, body ] of Object.entries(css))
+		await page.route(`**/pg-${name}.css`, (route) => route.fulfill({ contentType: 'text/css', body }));
+
+	await page.goto(`${serverBase}/cgi-bin/luci/admin/status/overview`, { waitUntil: 'load' });
+	await page.waitForTimeout(SETTLE_MS);
+	await page.evaluate((names) => {
+		for (const name of names) {
+			const link = document.createElement('link');
+			link.rel = 'stylesheet';
+			link.href = `/pg-${name}.css`;
+			document.head.appendChild(link);
+		}
+		const probe = document.createElement('div');
+		probe.className = 'pg-shared cbi-map';
+		document.getElementById('view').appendChild(probe);
+	}, Object.keys(css));
+
+	/* `probe` is re-added on the next page: the swap takes the old #view away */
+	const styles = () => page.evaluate(() => {
+		let probe = document.querySelector('#view .pg-shared');
+		if (!probe) {
+			probe = document.createElement('div');
+			probe.className = 'pg-shared cbi-map';
+			document.getElementById('view').appendChild(probe);
+		}
+		const cs = getComputedStyle(probe);
+		return { harmless: cs.display === 'grid', invasive: cs.outlineWidth === '7px' };
+	});
+	await page.waitForTimeout(SETTLE_MS);
+	const before = await styles();
+	if (!before.harmless || !before.invasive)
+		fail(`shared sheet: not applied on the page that added it (${JSON.stringify(before)})`);
+
+	await page.evaluate(() => Array.from(document.querySelectorAll('a[href]'))
+		.find((a) => a.getAttribute('href').endsWith('/footstrap')).click());
+	/* the old #view takes the probe with it at the swap; until then its sheets are kept on purpose */
+	await page.waitForFunction(() => !document.querySelector('.pg-shared'), null, { timeout: VIEW_TIMEOUT_MS });
+	const after = await styles();
+	if (loads !== 1) fail(`shared sheet: the navigation took ${loads - 1} full load(s), so nothing was measured`);
+	if (!after.harmless) fail("shared sheet: an app's own sheet went off on the next page");
+	if (after.invasive) fail('shared sheet: a sheet that styles stock widgets stayed on for the next page');
+	await page.close();
+}
+
 /* view/footstrap/appearance.js's `selectCtl` puts `aria-label` on the inner `<select>` (a stock widget's
  * wrapper div cannot carry a name), so the Palette control is found by that label. */
 async function checkPalette(context, serverBase, fail) {
@@ -309,6 +361,7 @@ async function main() {
 
 	for (const p of pages) await guard(p, () => checkPage(context, server.base, p, fail));
 	await guard('spa', () => checkSpaNav(context, server.base, fail));
+	await guard('shared sheet', () => checkSharedSheet(context, server.base, fail));
 	await guard('palette', () => checkPalette(context, server.base, fail));
 	await guard('login', () => checkLoginFlow(browser, server.base, fail));
 	await guard('budget', () => checkBudget(fail));
@@ -321,7 +374,7 @@ async function main() {
 		for (const f of failures) console.error(`  - ${f}`);
 		process.exit(1);
 	}
-	console.log(`playground/verify: ${pages.length} page(s), SPA nav, login gate, palette and budget all pass.`);
+	console.log(`playground/verify: ${pages.length} page(s), SPA nav, shared sheet, login gate, palette and budget all pass.`);
 }
 
 main().catch((e) => {

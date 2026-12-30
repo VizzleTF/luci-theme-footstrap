@@ -417,6 +417,10 @@ unreadable sheet, or an unreadable `cascade.css`, is invasive.
 A sheet that fs-sheets re-hosts into the theme layer is remembered with the page it arrived for.
 `scopeToCurrentPage()` enables the sheets of the page on screen and disables the rest.
 
+A `<link>` is judged before it has loaded, so it is always re-hosted. Once it loads and proves
+harmless, it is released: it stays on for every page. Why: an app may add one `<link>` from two
+pages behind an "already there?" check, and the second page would render without its CSS.
+
 The key is the resolved dispatch path: `/admin/status` and `/` both resolve to
 `admin/status/overview`.
 

@@ -1,3 +1,9 @@
+## [Unreleased]
+
+### Fixed
+
+- **An app's page keeps its layout when another page has already loaded its stylesheet.** With some AmneziaWG packages, opening Edit on an interface under Network → Interfaces and then going to Status → AmneziaWG showed that page as plain text, until a reload. The theme switched the app's stylesheet off on every page but the first one that added it.
+
 ## [0.14.25] — 2026-12-28
 
 ### Added

@@ -192,12 +192,19 @@ function fenceRules(rules, names) {
 	}
 }
 
-function fenceImported(styleEl, names) {
+function fenceImported(styleEl, universe) {
 	const fence = () => {
 		let ready;
 		try { ready = !!styleEl.sheet.cssRules[0].styleSheet.cssRules; } catch (e) { ready = false; }
-		if (ready) fenceRules(styleEl.sheet.cssRules, names);
-		return ready;
+		if (!ready) return false;
+		/* a <link> is judged before it loads, so a harmless one lands here too; another page may count
+		 * on it being in the document already, so it must not stay tied to the page it came with */
+		if (!invasiveSheet(styleEl, universe)) {
+			_owner.delete(styleEl);
+			setEnabled(styleEl, true);
+		}
+		else fenceRules(styleEl.sheet.cssRules, universe.names);
+		return true;
 	};
 	if (fence()) return;
 	styleEl.addEventListener('load', () => {
@@ -315,7 +322,7 @@ function rehostIntoThemeLayer(el, universe) {
 		el.after(s);		/* keep source order: ties inside the layer still resolve as they did */
 		silence(el);
 		claimOwner(s);
-		fenceImported(s, universe.names);
+		fenceImported(s, universe);
 		return;
 	}
 
